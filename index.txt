@@ -1,0 +1,3816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Room Lifelog - 自分専用ライフログ</title>
+  <!-- ホーム画面追加（全画面アプリ化）設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MyRoom" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="favicon-link" rel="icon" href="" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (DotGothic16 でドット風UIを実現) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DotGothic16"', '"Inter"', 'sans-serif'],
+            mono: ['"DotGothic16"', '"Inter"', 'monospace'],
+          },
+          colors: {
+            room: {
+              bg: '#EEF1F6',
+              card: '#FFFFFF',
+              sub: '#E2E7F0',
+              border: '#8E9BAE',
+              text: '#2E3440',
+              muted: '#687387',
+              accent: '#5E6E85',
+              accentDark: '#3B4252',
+              softBlue: '#D2DAE8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #DCE2EC;
+      color: #2E3440;
+      font-family: 'DotGothic16', sans-serif;
+      letter-spacing: 0.03em;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    .pixel-box {
+      background-color: #FFFFFF;
+      border: 2px solid #7C899E;
+      border-radius: 4px;
+      box-shadow: 3px 3px 0px #C5CEDD;
+    }
+    .pixel-inset {
+      background-color: #EEF1F6;
+      border: 2px solid #B5C0D0;
+      border-radius: 3px;
+    }
+    .pixel-btn {
+      border: 2px solid #5E6E85;
+      border-radius: 4px;
+      box-shadow: 2px 2px 0px #9AA6B8;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #9AA6B8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pixel-art, .pixel-svg {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+    }
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #d8dee9 25%, transparent 25%),
+        linear-gradient(-45deg, #d8dee9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d8dee9 75%),
+        linear-gradient(-45deg, transparent 75%, #d8dee9 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes energeticBounce {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      40% { transform: translateY(-7px) scaleY(1.03); }
+      80% { transform: translateY(1px) scaleY(0.97); }
+    }
+    @keyframes sleepySway {
+      0%, 100% { transform: translateY(2px) rotate(-2deg); }
+      50% { transform: translateY(4px) rotate(3deg); }
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); opacity: 0.9; }
+      50% { transform: translateY(-5px); opacity: 1; }
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-10px); }
+      100% { transform: translateY(14px); }
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-8px) translateX(0px); }
+      50% { transform: translateY(4px) translateX(2px); }
+      100% { transform: translateY(14px) translateX(-1px); }
+    }
+    .animate-char {
+      animation: gentleFloat 2.4s steps(2, end) infinite;
+    }
+    .animate-char-energetic {
+      animation: energeticBounce 1.4s steps(3, end) infinite;
+    }
+    .animate-char-sleepy {
+      animation: sleepySway 3.2s steps(2, end) infinite;
+    }
+    .animate-mood-badge {
+      animation: floatBadge 2s steps(2, end) infinite;
+    }
+    .animate-rain {
+      animation: rainFall 0.7s linear infinite;
+    }
+    .animate-snow {
+      animation: snowFall 2.4s steps(4, end) infinite;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-transition {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex justify-center items-center overflow-hidden">
+
+  <!-- スマホフレームコンテナ（1画面固定・縦スライドなし） -->
+  <div id="app-shell" class="w-full max-w-md h-[100dvh] max-h-[100dvh] bg-room-bg shadow-xl border-x-2 border-room-border flex flex-col relative overflow-hidden">
+
+    <!-- トップナビゲーションバー -->
+    <header class="shrink-0 z-30 bg-room-card/95 border-b-2 border-room-border px-3 py-1.5 flex items-center justify-between">
+      <button id="btn-nav-left" onclick="handleLeftNavClick()" class="w-9 h-9 pixel-btn bg-room-bg hover:bg-room-sub flex items-center justify-center text-room-text" aria-label="メニュー">
+        <svg id="icon-menu" class="w-4 h-4 pixel-svg" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="2" y="4" width="12" height="2"/>
+          <rect x="2" y="10" width="12" height="2"/>
+        </svg>
+        <svg id="icon-back" class="w-4 h-4 hidden pixel-svg" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="8" y="3" width="2" height="2"/>
+          <rect x="6" y="5" width="2" height="2"/>
+          <rect x="4" y="7" width="2" height="2"/>
+          <rect x="6" y="9" width="2" height="2"/>
+          <rect x="8" y="11" width="2" height="2"/>
+        </svg>
+      </button>
+
+      <button onclick="navigateTo('home')" class="flex flex-col items-center group focus:outline-none" aria-label="ホームへ移動">
+        <div class="w-9 h-9 rounded-md bg-room-sub border-2 border-room-accent overflow-hidden shadow-[2px_2px_0px_#9AA6B8] group-active:translate-y-0.5 transition flex items-center justify-center">
+          <img id="header-avatar-img" src="" alt="キャラアイコン" class="w-full h-full object-cover pixel-art" />
+        </div>
+      </button>
+
+      <button onclick="navigateTo('settings')" class="w-9 h-9 pixel-btn bg-room-bg hover:bg-room-sub flex items-center justify-center text-room-text" aria-label="設定とバックアップ">
+        <svg class="w-4 h-4 pixel-svg" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="3" y="7" width="2" height="2"/>
+          <rect x="7" y="7" width="2" height="2"/>
+          <rect x="11" y="7" width="2" height="2"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- ドロワーメニュー -->
+    <div id="drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/35 z-40 hidden transition-opacity"></div>
+    <aside id="drawer-menu" class="fixed top-0 left-0 bottom-0 w-72 max-w-[80vw] bg-room-card z-50 border-r-2 border-room-border transform -translate-x-full transition-transform duration-200 flex flex-col">
+      <div class="p-4 border-b-2 border-room-border flex items-center justify-between bg-room-bg">
+        <span class="font-bold text-room-text text-sm tracking-wider">▶ MENU</span>
+        <button onclick="toggleDrawer(false)" class="px-2 py-1 pixel-btn bg-room-card text-xs text-room-text">✕</button>
+      </div>
+      <nav class="p-3 space-y-2 flex-1 overflow-y-auto">
+        <button onclick="navigateTo('home'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>🏠</span> ホーム（お部屋）
+        </button>
+        <button onclick="navigateTo('schedule'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>📅</span> 予定カレンダー
+        </button>
+        <button onclick="navigateTo('kakeibo'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>👛</span> 家計簿
+        </button>
+        <button onclick="navigateTo('todo'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>✅</span> ToDoリスト
+        </button>
+        <button onclick="navigateTo('memo'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>📝</span> メモ帳
+        </button>
+        <button onclick="openHealthGraphModal(); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>📊</span> 1週間睡眠・歩数グラフ
+        </button>
+        <div class="my-2 border-t-2 border-dashed border-room-border"></div>
+        <button onclick="navigateTo('settings'); toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 pixel-btn bg-room-bg hover:bg-room-sub text-left text-sm text-room-text">
+          <span>👗</span> キャラ変更・切り抜き・保存
+        </button>
+      </nav>
+      <div class="p-4 border-t-2 border-room-border bg-room-bg text-[11px] text-room-muted leading-relaxed">
+        🔒 完全ローカル動作モード<br>
+        すべての記録と画像は端末内（IndexedDB）にのみ保存されます。
+      </div>
+    </aside>
+
+    <!-- メインコンテンツエリア -->
+    <main class="flex-1 min-h-0 p-2.5 flex flex-col overflow-hidden">
+
+      <!-- ==========================================
+           1. ホーム画面（1画面完結レイアウト）
+      ========================================== -->
+      <section id="view-home" class="h-full flex flex-col justify-between gap-2 page-transition overflow-hidden">
+
+        <!-- キャラ名＆上部ステータスカード -->
+        <div class="pixel-box p-2.5 shrink-0">
+          <div class="flex items-center justify-between mb-2 pb-1.5 border-b-2 border-dashed border-room-sub">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 id="home-char-name" class="font-bold text-sm text-room-text truncate">わんこ＆にゃんこ</h1>
+              <span id="home-char-status" class="text-[10px] bg-room-bg text-room-muted px-1.5 py-0.5 border border-room-border shrink-0">なかよし待機中🐾</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="home-current-datetime" class="text-[10px] text-room-muted">12/9 05:14</span>
+              <button onclick="openHealthGraphModal()" class="text-[11px] pixel-btn bg-room-sub hover:bg-room-softBlue text-room-accentDark px-1.5 py-0.5" title="1週間グラフ">
+                📊
+              </button>
+              <button onclick="openStatusModal()" class="text-[11px] pixel-btn bg-room-bg hover:bg-room-sub text-room-accentDark px-2 py-0.5">
+                記録
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div onclick="openStatusModal()" class="pixel-inset px-1 py-1 hover:bg-room-softBlue/50 transition cursor-pointer">
+              <div class="text-[9px] text-room-muted">天気</div>
+              <div id="disp-weather" class="text-[10px] font-bold text-room-text truncate mt-0.5">☀️ 晴れ 14℃</div>
+            </div>
+            <div onclick="openHealthGraphModal()" class="pixel-inset px-1 py-1 hover:bg-room-softBlue/50 transition cursor-pointer">
+              <div class="text-[9px] text-room-muted">睡眠 📊</div>
+              <div id="disp-sleep" class="text-[10px] font-bold text-room-text truncate mt-0.5">7時間30分</div>
+            </div>
+            <div onclick="openHealthGraphModal()" class="pixel-inset px-1 py-1 hover:bg-room-softBlue/50 transition cursor-pointer">
+              <div class="text-[9px] text-room-muted">歩数 📊</div>
+              <div id="disp-steps" class="text-[10px] font-bold text-room-text truncate mt-0.5">8,420歩</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- キャラの吹き出し枠（上：今日は何の日＆雑学 / 下：直近の予定） -->
+        <div class="pixel-box px-2.5 py-2 shrink-0">
+          <div class="flex items-start gap-2">
+            <button onclick="cycleDailyTrivia()" class="w-7 h-7 bg-room-sub hover:bg-room-softBlue border border-room-border flex flex-col items-center justify-center shrink-0 active:translate-y-0.5 transition" title="別の雑学を聞く">
+              <span class="text-xs leading-none">💡</span>
+              <span class="text-[7px] text-room-accentDark leading-none mt-0.5">🔄</span>
+            </button>
+            <div class="flex-1 min-w-0">
+              <p id="home-speech-text" onclick="cycleDailyTrivia()" class="text-[11px] leading-snug text-room-text line-clamp-2 cursor-pointer hover:opacity-80">
+                今日は何の日かな？タップで雑学も聞けるよ🐾
+              </p>
+              <div onclick="navigateTo('schedule')" class="mt-1 pt-1 border-t border-dashed border-room-sub flex items-center justify-between text-[10px] text-room-muted cursor-pointer hover:text-room-text">
+                <span class="truncate font-bold text-room-accentDark" id="home-next-schedule-label">直近の予定：なし</span>
+                <span class="text-room-accentDark shrink-0 ml-1">予定へ ▶</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自キャラの部屋エリア -->
+        <div class="pixel-box p-2 flex-1 min-h-[165px] flex flex-col">
+          <div class="relative w-full flex-1 min-h-0 overflow-hidden bg-[#DCE4F0] border-2 border-room-border select-none">
+
+            <!-- 1. 背景画像レイヤー -->
+            <img id="room-bg-img" src="" alt="お部屋の背景" class="absolute inset-0 w-full h-full object-cover pixel-art hidden" />
+
+            <!-- デフォルト背景（天気・時間帯連動ドット絵SVG） -->
+            <svg id="room-bg-default" viewBox="0 0 160 120" class="absolute inset-0 w-full h-full pixel-svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="160" height="86" fill="#E4EAF5"/>
+              <rect x="18" y="18" width="2" height="2" fill="#BCC7D8"/>
+              <rect x="46" y="12" width="2" height="2" fill="#BCC7D8"/>
+              <rect x="114" y="15" width="2" height="2" fill="#BCC7D8"/>
+              <rect x="142" y="22" width="2" height="2" fill="#BCC7D8"/>
+              <!-- ガーランド -->
+              <rect x="0" y="6" width="160" height="1" fill="#8E9BAE"/>
+              <rect x="16" y="7" width="4" height="2" fill="#8E9BAE"/>
+              <rect x="17" y="9" width="2" height="1" fill="#8E9BAE"/>
+              <rect x="48" y="7" width="4" height="2" fill="#BCC7D8"/>
+              <rect x="49" y="9" width="2" height="1" fill="#BCC7D8"/>
+              <rect x="110" y="7" width="4" height="2" fill="#8E9BAE"/>
+              <rect x="111" y="9" width="2" height="1" fill="#8E9BAE"/>
+              <rect x="140" y="7" width="4" height="2" fill="#BCC7D8"/>
+              <rect x="141" y="9" width="2" height="1" fill="#BCC7D8"/>
+              <!-- 床 -->
+              <rect y="86" width="160" height="34" fill="#CFD8E8"/>
+              <rect x="0" y="86" width="160" height="2" fill="#7C899E"/>
+              <rect x="0" y="97" width="160" height="1" fill="#B5C0D0"/>
+              <rect x="0" y="108" width="160" height="1" fill="#B5C0D0"/>
+              <!-- 窓枠と空 -->
+              <rect x="60" y="18" width="40" height="44" fill="#7C899E"/>
+              <rect id="win-sky" x="62" y="20" width="36" height="40" fill="#9EC5F8"/>
+
+              <!-- 晴れ用の太陽＆白い雲 -->
+              <g id="win-sun-group">
+                <rect x="87" y="23" width="6" height="6" fill="#FFE066"/>
+                <rect x="88" y="22" width="4" height="8" fill="#FFE066"/>
+                <rect x="86" y="24" width="8" height="4" fill="#FFE066"/>
+                <rect x="66" y="27" width="10" height="3" fill="#FFFFFF"/>
+                <rect x="68" y="25" width="6" height="2" fill="#FFFFFF"/>
+              </g>
+
+              <!-- 夜空用の星＆お月さま -->
+              <g id="win-night-group" class="hidden">
+                <rect x="88" y="23" width="5" height="5" fill="#FFF3B0"/>
+                <rect x="90" y="23" width="3" height="3" fill="#3B4D6B"/>
+                <rect x="67" y="25" width="1" height="1" fill="#FFFFFF"/>
+                <rect x="74" y="29" width="1" height="1" fill="#FFFFFF"/>
+                <rect x="83" y="33" width="1" height="1" fill="#FFFFFF"/>
+              </g>
+
+              <!-- くもり・雨・雪用のグレー雲 -->
+              <g id="win-cloud-group" class="hidden">
+                <rect x="64" y="23" width="16" height="4" fill="#D8DEE9"/>
+                <rect x="67" y="21" width="10" height="2" fill="#D8DEE9"/>
+                <rect x="78" y="26" width="16" height="4" fill="#B8C2D1"/>
+                <rect x="81" y="24" width="10" height="2" fill="#B8C2D1"/>
+              </g>
+
+              <!-- 雨粒 -->
+              <g id="win-rain-group" class="hidden animate-rain">
+                <rect x="67" y="31" width="1" height="4" fill="#5FA8D3"/>
+                <rect x="74" y="35" width="1" height="4" fill="#5FA8D3"/>
+                <rect x="82" y="30" width="1" height="4" fill="#5FA8D3"/>
+                <rect x="90" y="34" width="1" height="4" fill="#5FA8D3"/>
+                <rect x="71" y="43" width="1" height="4" fill="#5FA8D3"/>
+                <rect x="86" y="42" width="1" height="4" fill="#5FA8D3"/>
+              </g>
+
+              <!-- 雪の結晶 -->
+              <g id="win-snow-group" class="hidden animate-snow">
+                <rect x="67" y="31" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="76" y="36" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="85" y="30" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="92" y="38" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="70" y="44" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="83" y="45" width="2" height="2" fill="#FFFFFF"/>
+              </g>
+
+              <!-- 窓の雪山＆窓格子 -->
+              <rect x="64" y="46" width="12" height="14" fill="#6F809B"/>
+              <rect x="68" y="42" width="4" height="4" fill="#FFFFFF"/>
+              <rect x="78" y="42" width="18" height="18" fill="#5D6F8A"/>
+              <rect x="84" y="38" width="6" height="4" fill="#FFFFFF"/>
+              <rect x="79" y="20" width="2" height="40" fill="#FFFFFF"/>
+              <rect x="62" y="39" width="36" height="2" fill="#FFFFFF"/>
+
+              <!-- 雨の日のてるてる坊主 -->
+              <g id="room-teruteru" class="hidden">
+                <rect x="93" y="20" width="1" height="3" fill="#5E6E85"/>
+                <rect x="91" y="23" width="5" height="4" fill="#FFFFFF"/>
+                <rect x="92" y="24" width="1" height="1" fill="#2E3440"/>
+                <rect x="94" y="24" width="1" height="1" fill="#2E3440"/>
+                <rect x="92" y="27" width="3" height="1" fill="#FF8FA3"/>
+                <rect x="90" y="28" width="7" height="4" fill="#FFFFFF"/>
+              </g>
+
+              <!-- カーテン -->
+              <rect x="55" y="16" width="6" height="48" fill="#C4CFE0"/>
+              <rect x="54" y="16" width="1" height="48" fill="#7C899E"/>
+              <rect x="99" y="16" width="6" height="48" fill="#C4CFE0"/>
+              <rect x="105" y="16" width="1" height="48" fill="#7C899E"/>
+              <!-- 左ベッド -->
+              <rect x="8" y="64" width="4" height="24" fill="#7C899E"/>
+              <rect x="12" y="72" width="34" height="14" fill="#FFFFFF"/>
+              <rect x="12" y="76" width="34" height="10" fill="#B8C6DC"/>
+              <rect x="14" y="69" width="10" height="4" fill="#FFFFFF"/>
+              <rect x="12" y="86" width="34" height="2" fill="#7C899E"/>
+              <!-- 右本棚 -->
+              <rect x="126" y="48" width="24" height="40" fill="#B8C6DC"/>
+              <rect x="128" y="50" width="20" height="10" fill="#E8EEF7"/>
+              <rect x="130" y="53" width="3" height="7" fill="#7C899E"/>
+              <rect x="134" y="52" width="3" height="8" fill="#9AA8BE"/>
+              <rect x="128" y="62" width="20" height="10" fill="#E8EEF7"/>
+              <rect x="140" y="64" width="4" height="8" fill="#687387"/>
+              <rect x="128" y="74" width="20" height="10" fill="#E8EEF7"/>
+              <!-- 中央ラグマット -->
+              <rect x="44" y="93" width="72" height="18" fill="#FFFFFF"/>
+              <rect x="42" y="95" width="76" height="14" fill="#FFFFFF"/>
+              <rect x="46" y="95" width="68" height="14" fill="#E6ECF5"/>
+              <!-- 日差しハイライト -->
+              <polygon id="room-sunbeam" points="62,60 98,60 116,112 44,112" fill="#FFF9DB" opacity="0.28"/>
+            </svg>
+
+            <!-- 2. 自キャラ立ち絵レイヤー（最大3匹 横並び） -->
+            <div class="absolute inset-x-0 bottom-3 flex items-end justify-center gap-1.5 pointer-events-none px-12">
+              <!-- メインキャラ -->
+              <div id="char-anim-wrapper" class="relative flex flex-col items-center animate-char">
+                <div id="char-mood-badge" class="mb-0.5 px-1.5 py-0.5 bg-white/95 border border-room-border text-[9px] font-bold text-room-text shadow-[1px_1px_0px_#8E9BAE] animate-mood-badge whitespace-nowrap">
+                  ✨絶好調！
+                </div>
+                <img id="room-char-img" src="" alt="キャラ立ち絵" class="w-16 h-16 sm:w-20 sm:h-20 object-contain pixel-art drop-shadow-[2px_2px_0px_rgba(94,110,133,0.45)]" />
+              </div>
+
+              <!-- 2匹目 -->
+              <div id="pet-anim-wrapper" class="relative flex flex-col items-center animate-char">
+                <img id="room-pet-img" src="" alt="2匹目" class="w-16 h-16 sm:w-20 sm:h-20 object-contain pixel-art drop-shadow-[2px_2px_0px_rgba(94,110,133,0.45)]" />
+              </div>
+
+              <!-- 3匹目 -->
+              <div id="pet2-anim-wrapper" class="relative flex flex-col items-center animate-char">
+                <img id="room-pet2-img" src="" alt="3匹目" class="w-16 h-16 sm:w-20 sm:h-20 object-contain pixel-art drop-shadow-[2px_2px_0px_rgba(94,110,133,0.45)]" />
+              </div>
+            </div>
+
+            <!-- 左上キャラ名札ボタン -->
+            <button onclick="navigateTo('settings')" class="absolute top-1.5 left-1.5 bg-white/95 border-2 border-room-border px-2 py-0.5 text-[10px] font-bold text-room-text shadow-[2px_2px_0px_#9AA6B8] hover:bg-room-bg transition flex items-center gap-1">
+              <span>👗</span>
+              <span id="room-current-outfit-badge">🐶 白プードル</span>
+            </button>
+
+            <!-- 右下デジタル時計 -->
+            <div class="absolute bottom-1.5 right-1.5 bg-white/95 border-2 border-room-border px-2 py-1 text-right shadow-[2px_2px_0px_#9AA6B8]">
+              <div id="room-clock-time" class="text-xs font-bold leading-none text-room-text tracking-wider">05:14</div>
+              <div id="room-clock-date" class="text-[9px] text-room-muted mt-0.5">12月9日 (水)</div>
+            </div>
+          </div>
+
+          <!-- 部屋枠の下部バー -->
+          <div class="mt-1.5 flex items-center justify-between px-0.5 shrink-0">
+            <span id="room-footer-name" class="bg-room-accent text-white text-[10px] px-2 py-0.5 border border-room-accentDark">
+              わんこ＆にゃんこ
+            </span>
+            <button onclick="navigateTo('settings')" class="text-[10px] text-room-muted hover:text-room-text flex items-center gap-1">
+              <span>🎨 キャラ変更・切り抜き</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- おでかけメニュー（5ボタン横並び1行） -->
+        <div class="shrink-0">
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="navigateTo('schedule')" class="pixel-btn bg-room-card hover:bg-slate-50 py-2 px-0.5 flex flex-col items-center justify-center text-center">
+              <span class="text-base leading-none">📅</span>
+              <span class="font-bold text-[10px] text-room-text mt-1">予定</span>
+            </button>
+
+            <button onclick="navigateTo('kakeibo')" class="pixel-btn bg-room-card hover:bg-slate-50 py-2 px-0.5 flex flex-col items-center justify-center text-center">
+              <span class="text-base leading-none">👛</span>
+              <span class="font-bold text-[10px] text-room-text mt-1">家計簿</span>
+            </button>
+
+            <button onclick="navigateTo('todo')" class="pixel-btn bg-room-card hover:bg-slate-50 py-2 px-0.5 flex flex-col items-center justify-center text-center">
+              <span class="text-base leading-none">✅</span>
+              <span class="font-bold text-[10px] text-room-text mt-1">ToDo</span>
+            </button>
+
+            <button onclick="navigateTo('memo')" class="pixel-btn bg-room-card hover:bg-slate-50 py-2 px-0.5 flex flex-col items-center justify-center text-center">
+              <span class="text-base leading-none">📝</span>
+              <span class="font-bold text-[10px] text-room-text mt-1">メモ</span>
+            </button>
+
+            <button onclick="navigateTo('settings')" class="pixel-btn bg-room-card hover:bg-slate-50 py-2 px-0.5 flex flex-col items-center justify-center text-center">
+              <span class="text-base leading-none">⚙️</span>
+              <span class="font-bold text-[10px] text-room-text mt-1">設定</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           2. 予定管理画面（月間カレンダー＋毎週くりかえし）
+      ========================================== -->
+      <section id="view-schedule" class="hidden h-full flex flex-col gap-2 overflow-hidden page-transition">
+        <div class="flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-1.5">
+            <h2 class="font-bold text-sm text-room-text">📅 予定</h2>
+            <div class="flex items-center gap-1 pixel-box px-1.5 py-0.5">
+              <button onclick="changeScheduleMonth(-1)" class="px-1 text-xs text-room-muted hover:text-room-text">◀</button>
+              <span id="sched-month-label" class="text-[11px] font-bold px-0.5">2026年12月</span>
+              <button onclick="changeScheduleMonth(1)" class="px-1 text-xs text-room-muted hover:text-room-text">▶</button>
+            </div>
+          </div>
+          <button onclick="openScheduleModal('single')" class="px-2.5 py-1 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-[11px]">
+            ＋ 予定追加
+          </button>
+        </div>
+
+        <div class="pixel-box p-2 shrink-0">
+          <div class="grid grid-cols-7 text-center text-[10px] font-bold mb-1">
+            <span class="text-rose-500">日</span>
+            <span class="text-room-muted">月</span>
+            <span class="text-room-muted">火</span>
+            <span class="text-room-muted">水</span>
+            <span class="text-room-muted">木</span>
+            <span class="text-room-muted">金</span>
+            <span class="text-sky-600">土</span>
+          </div>
+          <div id="schedule-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <div class="pixel-box p-2.5 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <h3 id="sched-selected-date-title" class="text-xs font-bold text-room-accentDark">▶ 12月9日 (水) の予定</h3>
+            <button onclick="openScheduleModal('weekly')" class="text-[10px] px-2 py-0.5 pixel-btn bg-room-bg text-room-accentDark">
+              🔁 毎週設定
+            </button>
+          </div>
+          <div id="schedule-list" class="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           3. 家計簿画面（支出ヒートマップカレンダー＋カテゴリ別バー）
+      ========================================== -->
+      <section id="view-kakeibo" class="hidden h-full flex flex-col gap-2 overflow-hidden page-transition">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="font-bold text-sm text-room-text">👛 家計簿</h2>
+          <div class="flex items-center gap-1 pixel-box px-2 py-0.5">
+            <button onclick="changeKakeiboMonth(-1)" class="px-1 text-xs text-room-muted hover:text-room-text">◀</button>
+            <span id="kakeibo-month-label" class="text-xs font-bold px-1">2026年12月</span>
+            <button onclick="changeKakeiboMonth(1)" class="px-1 text-xs text-room-muted hover:text-room-text">▶</button>
+          </div>
+        </div>
+
+        <div class="pixel-box p-2 shrink-0 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] text-room-muted">月の支出合計</span>
+              <div id="kakeibo-total-amount" class="text-base font-bold text-room-text leading-tight">¥0</div>
+            </div>
+            <div class="text-right text-[10px] text-room-muted leading-tight">
+              <div id="kakeibo-stats-days">支出があった日 0日</div>
+              <div id="kakeibo-stats-avg">1日平均 ¥0</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 pt-1 border-t border-dashed border-room-sub">
+            <button id="kb-tab-cal" onclick="switchKakeiboTab('cal')" class="py-1 pixel-btn bg-room-accent text-white text-[10px] font-bold">📅 カレンダー</button>
+            <button id="kb-tab-cat" onclick="switchKakeiboTab('cat')" class="py-1 pixel-btn bg-room-bg text-room-text text-[10px]">📊 カテゴリ別</button>
+            <button id="kb-tab-list" onclick="switchKakeiboTab('list')" class="py-1 pixel-btn bg-room-bg text-room-text text-[10px]">📋 全履歴</button>
+          </div>
+        </div>
+
+        <!-- タブ1：日ごとの支出カレンダー -->
+        <div id="kakeibo-panel-cal" class="pixel-box p-2 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <div class="shrink-0">
+            <div class="flex items-center justify-between text-[9px] text-room-muted mb-1">
+              <span>色が濃いほど支出多め / 緑丸＝0円の日</span>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold mb-0.5">
+              <span class="text-rose-500">日</span>
+              <span class="text-room-muted">月</span>
+              <span class="text-room-muted">火</span>
+              <span class="text-room-muted">水</span>
+              <span class="text-room-muted">木</span>
+              <span class="text-room-muted">金</span>
+              <span class="text-sky-600">土</span>
+            </div>
+            <div id="kakeibo-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+
+          <div class="pixel-inset p-2 mt-1.5 flex-1 min-h-[54px] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between text-[10px] font-bold text-room-accentDark mb-1 shrink-0">
+              <span id="kb-day-detail-title">選択日の内訳</span>
+              <span id="kb-day-detail-sum">¥0</span>
+            </div>
+            <div id="kb-day-detail-list" class="space-y-1 flex-1 min-h-0 overflow-y-auto text-[11px]"></div>
+          </div>
+        </div>
+
+        <!-- タブ2：カテゴリ別バーグラフ -->
+        <div id="kakeibo-panel-cat" class="hidden pixel-box p-2.5 flex-1 min-h-0 flex flex-col overflow-hidden">
+          <h3 class="text-xs font-bold text-room-accentDark mb-2 shrink-0">▶ カテゴリ別支出</h3>
+          <div id="kakeibo-category-bars" class="space-y-2.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- タブ3：全履歴一覧 -->
+        <div id="kakeibo-panel-list" class="hidden pixel-box p-2.5 flex-1 min-h-0 flex flex-col overflow-hidden">
+          <h3 class="text-xs font-bold text-room-accentDark mb-1.5 shrink-0">▶ 今月の明細一覧</h3>
+          <div id="kakeibo-list" class="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <button onclick="openKakeiboModal()" class="w-full py-2 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-xs shrink-0 flex items-center justify-center gap-1.5">
+          <span>＋</span> 記録する
+        </button>
+      </section>
+
+      <!-- ==========================================
+           4. ToDoリスト画面
+      ========================================== -->
+      <section id="view-todo" class="hidden h-full flex flex-col gap-2 overflow-hidden page-transition">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="font-bold text-sm text-room-text">✅ ToDoリスト</h2>
+          <span class="text-[10px] text-room-muted">達成後30日で自動削除</span>
+        </div>
+
+        <div class="pixel-box p-2.5 flex gap-2 shrink-0">
+          <input type="text" id="todo-input" placeholder="やることを入力..." onkeydown="if(event.key==='Enter') addTodo()" class="flex-1 px-2.5 py-1.5 pixel-inset text-xs text-room-text focus:outline-none" />
+          <button onclick="addTodo()" class="px-3.5 py-1.5 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-xs shrink-0">
+            追加
+          </button>
+        </div>
+
+        <div class="pixel-box p-2.5 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <h3 class="text-xs font-bold text-room-accentDark">▶ やること（未達成）</h3>
+            <span id="todo-active-count" class="text-[11px] text-room-muted">0件</span>
+          </div>
+          <div id="todo-active-list" class="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="pixel-box p-2.5 h-32 shrink-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <h3 class="text-xs font-bold text-room-muted">▶ 達成済み（30日で自動削除）</h3>
+            <button onclick="clearCompletedTodos()" class="text-[10px] text-room-muted hover:text-rose-500 underline">全削除</button>
+          </div>
+          <div id="todo-completed-list" class="space-y-1 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           4-B. メモ帳画面
+      ========================================== -->
+      <section id="view-memo" class="hidden h-full flex flex-col gap-2 overflow-hidden page-transition">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="font-bold text-sm text-room-text">📝 メモ帳</h2>
+          <button onclick="openMemoModal()" class="px-2.5 py-1 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-[11px]">
+            ＋ 新規メモ
+          </button>
+        </div>
+
+        <div class="pixel-box p-2 space-y-1.5 shrink-0">
+          <input type="text" id="memo-search-input" oninput="renderMemos()" placeholder="キーワードでメモを検索..." class="w-full px-2.5 py-1 pixel-inset text-xs text-room-text focus:outline-none" />
+          <div class="flex gap-1 overflow-x-auto no-scrollbar text-[10px]" id="memo-tag-filters">
+            <button onclick="setMemoFilterTag('すべて')" class="memo-filter-btn px-2 py-0.5 pixel-btn bg-room-accent text-white font-bold shrink-0">すべて</button>
+            <button onclick="setMemoFilterTag('日常')" class="memo-filter-btn px-2 py-0.5 pixel-btn bg-room-bg text-room-text shrink-0">日常</button>
+            <button onclick="setMemoFilterTag('買い物')" class="memo-filter-btn px-2 py-0.5 pixel-btn bg-room-bg text-room-text shrink-0">買い物</button>
+            <button onclick="setMemoFilterTag('アイデア')" class="memo-filter-btn px-2 py-0.5 pixel-btn bg-room-bg text-room-text shrink-0">アイデア</button>
+            <button onclick="setMemoFilterTag('大事')" class="memo-filter-btn px-2 py-0.5 pixel-btn bg-room-bg text-room-text shrink-0">大事</button>
+          </div>
+        </div>
+
+        <div class="pixel-box p-2.5 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <h3 class="text-xs font-bold text-room-accentDark">▶ 保存したメモ</h3>
+            <span id="memo-count" class="text-[10px] text-room-muted">0件</span>
+          </div>
+          <div id="memo-list" class="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           5. 設定・キャラ変更・バックアップ画面
+      ========================================== -->
+      <section id="view-settings" class="hidden h-full flex flex-col gap-2 overflow-hidden page-transition">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="font-bold text-sm text-room-text">⚙️ キャラ・設定</h2>
+          <div class="flex gap-1">
+            <button id="tab-btn-char" onclick="switchSettingsTab('char')" class="px-2 py-1 pixel-btn bg-room-accent text-white text-[11px] font-bold">キャラ</button>
+            <button id="tab-btn-room" onclick="switchSettingsTab('room')" class="px-2 py-1 pixel-btn bg-room-card text-room-text text-[11px]">部屋・名前</button>
+            <button id="tab-btn-backup" onclick="switchSettingsTab('backup')" class="px-2 py-1 pixel-btn bg-room-card text-room-text text-[11px]">保存・復元</button>
+          </div>
+        </div>
+
+        <!-- タブ1：キャラ選択＆切り抜き -->
+        <div id="settings-tab-char" class="pixel-box p-3 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+          <div class="shrink-0 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-room-accentDark">🐶🐱 ドット絵キャラ選択</span>
+              <div class="flex gap-1">
+                <label class="px-2 py-1 pixel-btn bg-room-accent text-white text-[10px] font-bold cursor-pointer">
+                  ✂️ 切り抜き追加
+                  <input type="file" accept="image/*" onchange="openCropperModal(event)" class="hidden" />
+                </label>
+                <label class="px-2 py-1 pixel-btn bg-room-bg text-room-text text-[10px] cursor-pointer">
+                  🖼️ 画像追加
+                  <input type="file" accept="image/*" onchange="handleDirectAddOutfit(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="flex items-center justify-between bg-room-bg px-2 py-1 border border-room-border">
+                <label class="flex items-center gap-1 text-[10px] font-bold text-room-text cursor-pointer shrink-0">
+                  <input type="checkbox" id="set-show-pet-chk" onchange="toggleShowPet()" class="w-3 h-3 accent-slate-600" />
+                  <span>2匹目</span>
+                </label>
+                <div id="pet-selector-box" class="min-w-0 ml-1">
+                  <select id="set-pet-select" onchange="changePetOutfit(this.value)" class="px-1 py-0.5 pixel-inset text-[10px] text-room-text w-full"></select>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between bg-room-bg px-2 py-1 border border-room-border">
+                <label class="flex items-center gap-1 text-[10px] font-bold text-room-text cursor-pointer shrink-0">
+                  <input type="checkbox" id="set-show-pet2-chk" onchange="toggleShowPet2()" class="w-3 h-3 accent-slate-600" />
+                  <span>3匹目</span>
+                </label>
+                <div id="pet2-selector-box" class="min-w-0 ml-1">
+                  <select id="set-pet2-select" onchange="changePet2Outfit(this.value)" class="px-1 py-0.5 pixel-inset text-[10px] text-room-text w-full"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
+            <div id="preset-char-grid" class="grid grid-cols-4 gap-1.5"></div>
+            <div id="outfit-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- タブ2：プロフィール＆お部屋背景設定 -->
+        <div id="settings-tab-room" class="hidden pixel-box p-3.5 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold text-room-accentDark">🏠 名前・アイコン・お部屋の背景</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-room-muted mb-1">キャラの名前</label>
+                <input type="text" id="set-char-name" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-room-muted mb-1">状態タグ</label>
+                <input type="text" id="set-char-status" placeholder="なかよし待機中🐾" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+              </div>
+            </div>
+            <button onclick="saveProfileSettings()" class="w-full py-2 pixel-btn bg-room-sub hover:bg-room-softBlue text-room-accentDark font-bold text-xs">
+              名前・状態を保存
+            </button>
+
+            <div class="pt-2.5 border-t-2 border-dashed border-room-sub flex items-center justify-between">
+              <span class="text-xs text-room-text">上部丸枠アイコンを変更</span>
+              <label class="px-3 py-1.5 pixel-btn bg-room-bg hover:bg-room-sub text-xs cursor-pointer">
+                画像を選択
+                <input type="file" accept="image/*" onchange="handleImageUpload(event, 'avatar')" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-2.5 border-t-2 border-dashed border-room-sub flex items-center justify-between">
+              <div>
+                <div class="text-xs text-room-text">お部屋の背景画像</div>
+                <div class="text-[10px] text-room-muted">4:3比率の画像がおすすめです</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="resetRoomBg()" class="px-2 py-1.5 pixel-btn bg-room-bg text-[11px] text-room-muted">初期に戻す</button>
+                <label class="px-3 py-1.5 pixel-btn bg-room-accent text-white text-xs cursor-pointer">
+                  変更
+                  <input type="file" accept="image/*" onchange="handleImageUpload(event, 'roomBg')" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="text-[10px] text-room-muted text-center">🔒 画像はすべて端末内のみに保存されます</div>
+        </div>
+
+        <!-- タブ3：バックアップ書き出し・復元 -->
+        <div id="settings-tab-backup" class="hidden pixel-box p-4 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🛡️</span>
+              <h3 class="text-xs font-bold text-room-accentDark">データのバックアップと復元</h3>
+            </div>
+            <p class="text-[11px] text-room-muted leading-relaxed">
+              すべての予定・家計簿・ToDo・メモ・画像は外部サーバーに送られず、あなたのスマホ端末内のみに保存されています。<br>
+              機種変更やキャッシュ消去に備えて、定期的にファイル書き出しを行ってください。
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="exportBackupJSON()" class="py-3 px-3 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                <span>📥</span> 書き出し
+              </button>
+              <label class="py-3 px-3 pixel-btn bg-room-bg hover:bg-room-sub text-room-text font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>📤</span> 復元（読込）
+                <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="pixel-inset p-2.5 text-[10px] text-room-muted text-center">
+            完全ローカル完結モード稼働中
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==========================================
+         モーダル：キャラ切り抜き＆背景透過エディタ
+    ========================================== -->
+    <div id="cropper-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-3.5 space-y-3 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 class="font-bold text-sm text-room-text">✂️ 1人だけ切り抜き＆背景透過</h3>
+          <button onclick="closeCropperModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] text-room-muted">
+            <span>赤い枠をドラッグして1人を囲んでください</span>
+            <span>指で移動OK</span>
+          </div>
+          <div class="relative w-full bg-slate-800 border-2 border-room-border overflow-hidden flex items-center justify-center">
+            <canvas id="crop-source-canvas" class="max-w-full max-h-48 touch-none cursor-move"></canvas>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[10px] text-room-muted">
+          <div>
+            <div class="flex justify-between"><span>横位置 (X)</span><span id="crop-x-val">0%</span></div>
+            <input type="range" id="crop-x-slider" min="0" max="100" value="10" oninput="updateCropFromSliders()" class="w-full accent-slate-600" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>縦位置 (Y)</span><span id="crop-y-val">0%</span></div>
+            <input type="range" id="crop-y-slider" min="0" max="100" value="10" oninput="updateCropFromSliders()" class="w-full accent-slate-600" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>枠の幅</span><span id="crop-w-val">20%</span></div>
+            <input type="range" id="crop-w-slider" min="5" max="100" value="20" oninput="updateCropFromSliders()" class="w-full accent-slate-600" />
+          </div>
+          <div>
+            <div class="flex justify-between"><span>枠の高さ</span><span id="crop-h-val">80%</span></div>
+            <input type="range" id="crop-h-slider" min="5" max="100" value="80" oninput="updateCropFromSliders()" class="w-full accent-slate-600" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pixel-inset p-2.5">
+          <div class="w-20 h-24 checkerboard border border-room-border flex items-center justify-center shrink-0 overflow-hidden">
+            <canvas id="crop-preview-canvas" class="max-w-full max-h-full object-contain pixel-art"></canvas>
+          </div>
+          <div class="flex-1 space-y-1.5 text-[11px]">
+            <label class="flex items-center gap-1.5 font-bold text-room-text cursor-pointer">
+              <input type="checkbox" id="crop-pixelate-chk" onchange="renderCropPreview()" class="w-4 h-4 accent-slate-600" />
+              <span>👾 ドット絵風に変換する（写真用）</span>
+            </label>
+            <label class="flex items-center gap-1.5 font-bold text-room-text cursor-pointer">
+              <input type="checkbox" id="crop-bg-remove-chk" checked onchange="renderCropPreview()" class="w-4 h-4 accent-slate-600" />
+              <span>背景色を自動で透明にする</span>
+            </label>
+            <div>
+              <div class="flex justify-between text-[10px] text-room-muted">
+                <span>透過のしきい値</span>
+                <span id="crop-tol-val">32</span>
+              </div>
+              <input type="range" id="crop-tol-slider" min="5" max="90" value="32" oninput="renderCropPreview()" class="w-full accent-slate-600" />
+            </div>
+            <label class="flex items-center gap-1.5 text-[10px] text-room-muted cursor-pointer">
+              <input type="checkbox" id="crop-sync-avatar-chk" checked class="w-3.5 h-3.5 accent-slate-600" />
+              <span>上部アイコンもこの顔にする</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="crop-outfit-name" placeholder="キャラ・衣装名（例：緑ニット帽）" class="flex-1 px-2.5 py-2 pixel-inset text-xs text-room-text" />
+          <button onclick="saveCroppedCharacter()" class="px-4 py-2 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-xs shrink-0">
+            登録して着替える
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル：今日のステータス編集＆外部連携
+    ========================================== -->
+    <div id="status-modal" class="fixed inset-0 bg-slate-900/45 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-4 space-y-3.5 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 class="font-bold text-sm text-room-text">今日のステータス・連携</h3>
+          <button onclick="closeStatusModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-room-muted">今日の天気と気温</label>
+            <div class="flex items-center gap-1">
+              <select id="weather-city-select" onchange="saveWeatherCityPref()" class="text-[10px] px-1.5 py-0.5 pixel-inset text-room-text">
+                <option value="35.6895,139.6917">東京</option>
+                <option value="36.5551,139.8828">宇都宮</option>
+                <option value="36.3418,140.4468">茨城(水戸)</option>
+                <option value="34.6937,135.5023">大阪</option>
+                <option value="35.1815,136.9066">名古屋</option>
+                <option value="33.5904,130.4017">福岡</option>
+                <option value="43.0618,141.3545">札幌</option>
+                <option value="38.2682,140.8694">仙台</option>
+              </select>
+              <button type="button" onclick="fetchWeatherOpenMeteo(false)" class="text-[10px] px-2 py-0.5 pixel-btn bg-room-sub text-room-accentDark">
+                自動取得
+              </button>
+            </div>
+          </div>
+          <label class="flex items-center gap-1.5 text-[10px] text-room-muted mb-1.5 cursor-pointer">
+            <input type="checkbox" id="auto-weather-boot-chk" onchange="saveWeatherCityPref()" class="w-3.5 h-3.5 accent-slate-600" />
+            <span>アプリを開いた時に実際の天気を自動反映する</span>
+          </label>
+          <div class="grid grid-cols-4 gap-1.5 mb-2">
+            <button type="button" onclick="selectWeatherIcon('☀️ 晴れ')" class="py-1 pixel-btn bg-room-bg text-xs hover:bg-room-sub">☀️ 晴れ</button>
+            <button type="button" onclick="selectWeatherIcon('☁️ くもり')" class="py-1 pixel-btn bg-room-bg text-xs hover:bg-room-sub">☁️ くもり</button>
+            <button type="button" onclick="selectWeatherIcon('☔ 雨')" class="py-1 pixel-btn bg-room-bg text-xs hover:bg-room-sub">☔ 雨</button>
+            <button type="button" onclick="selectWeatherIcon('❄️ 雪')" class="py-1 pixel-btn bg-room-bg text-xs hover:bg-room-sub">❄️ 雪</button>
+          </div>
+          <input type="text" id="modal-weather-input" placeholder="例：☀️ 晴れ 14℃" class="w-full px-3 py-1.5 pixel-inset text-xs text-room-text" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-room-muted mb-1">睡眠時間</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="modal-sleep-hours" min="0" max="24" class="w-20 px-2.5 py-1.5 pixel-inset text-xs text-room-text text-center" />
+            <span class="text-xs text-room-text">時間</span>
+            <input type="number" id="modal-sleep-mins" min="0" max="59" step="5" class="w-20 px-2.5 py-1.5 pixel-inset text-xs text-room-text text-center" />
+            <span class="text-xs text-room-text">分</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-room-muted mb-1">今日の歩数</label>
+          <div class="relative">
+            <input type="number" id="modal-steps-input" min="0" placeholder="8420" class="w-full pl-3 pr-8 py-1.5 pixel-inset text-xs text-room-text" />
+            <span class="absolute right-3 top-1.5 text-xs text-room-muted">歩</span>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t-2 border-dashed border-room-sub space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-room-accentDark">⚡ ヘルスケア・天気その場更新</span>
+            <button type="button" onclick="toggleShortcutHelp()" class="text-[10px] underline text-room-muted hover:text-room-text">連携方法</button>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="shortcut-name-input" onchange="saveShortcutNamePref()" placeholder="ショートカット名（例：ライフログ同期）" class="flex-1 px-2 py-1 pixel-inset text-[10px] text-room-text" />
+            <button type="button" onclick="runHealthShortcut()" class="px-2.5 py-1 pixel-btn bg-emerald-50 border-emerald-600 text-emerald-800 font-bold text-[10px] shrink-0">
+              📲 今すぐ同期
+            </button>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="shortcut-paste-input" placeholder="テキスト貼り付け取込: 歩数:8500 睡眠:7.5" class="flex-1 px-2.5 py-1 pixel-inset text-[10px] text-room-text" />
+            <button type="button" onclick="parsePastedHealthText()" class="px-2.5 py-1 pixel-btn bg-room-sub text-[10px] text-room-accentDark shrink-0">反映</button>
+          </div>
+          <div id="shortcut-help-box" class="hidden p-2 pixel-inset text-[10px] text-room-muted leading-relaxed">
+            iPhoneの「ショートカット」アプリでヘルスケア（歩数・睡眠）と天気を取得し、URL末尾に<br>
+            <code class="text-room-text">?steps=歩数&sleep=睡眠時間&weather=天気</code><br>
+            を付けて開くショートカットを作ると、「今すぐ同期」ボタン1つでその場で更新できます。
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeStatusModal()" class="flex-1 py-2 pixel-btn bg-room-bg text-room-muted font-bold text-xs">キャンセル</button>
+          <button onclick="saveStatusModal()" class="flex-1 py-2 pixel-btn bg-room-accent hover:bg-room-accentDark text-white font-bold text-xs">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル：1週間の睡眠・歩数グラフ
+    ========================================== -->
+    <div id="health-graph-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-3.5 space-y-3 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 class="font-bold text-sm text-room-text">📊 1週間の睡眠・歩数グラフ</h3>
+          <button onclick="closeHealthGraphModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <div class="pixel-inset p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-room-accentDark">💤 睡眠時間（直近7日）</span>
+            <span id="graph-sleep-avg" class="text-[10px] text-room-muted">平均 0時間0分</span>
+          </div>
+          <div id="graph-sleep-bars" class="grid grid-cols-7 gap-1.5 items-end h-24 pt-3 px-1 bg-white border border-room-border"></div>
+        </div>
+
+        <div class="pixel-inset p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-room-accentDark">👟 歩数（直近7日）</span>
+            <span id="graph-steps-avg" class="text-[10px] text-room-muted">平均 0歩</span>
+          </div>
+          <div id="graph-steps-bars" class="grid grid-cols-7 gap-1.5 items-end h-24 pt-3 px-1 bg-white border border-room-border"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="closeHealthGraphModal(); openStatusModal();" class="flex-1 py-2 pixel-btn bg-room-sub text-room-accentDark font-bold text-xs">
+            今日の数値を入力
+          </button>
+          <button onclick="closeHealthGraphModal()" class="flex-1 py-2 pixel-btn bg-room-accent text-white font-bold text-xs">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル：予定追加（日付指定＆毎週くりかえし）
+    ========================================== -->
+    <div id="schedule-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-3.5 space-y-3 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 class="font-bold text-sm text-room-text">📅 予定を登録</h3>
+          <button onclick="closeScheduleModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="sched-mode-single-btn" onclick="switchScheduleModalMode('single')" class="py-1.5 pixel-btn bg-room-accent text-white text-xs font-bold">📅 日付指定</button>
+          <button id="sched-mode-weekly-btn" onclick="switchScheduleModalMode('weekly')" class="py-1.5 pixel-btn bg-room-bg text-room-text text-xs">🔁 毎週くりかえし</button>
+        </div>
+
+        <div id="sched-form-single" class="space-y-2">
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">日付</label>
+            <input type="date" id="sched-date" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+          </div>
+        </div>
+
+        <div id="sched-form-weekly" class="hidden space-y-1.5">
+          <label class="block text-[10px] text-room-muted">くりかえす曜日（複数選択OK）</label>
+          <div class="grid grid-cols-7 gap-1" id="weekly-day-buttons">
+            <button type="button" data-day="0" onclick="toggleWeeklyDayBtn(0)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs text-rose-500">日</button>
+            <button type="button" data-day="1" onclick="toggleWeeklyDayBtn(1)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs">月</button>
+            <button type="button" data-day="2" onclick="toggleWeeklyDayBtn(2)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs">火</button>
+            <button type="button" data-day="3" onclick="toggleWeeklyDayBtn(3)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs">水</button>
+            <button type="button" data-day="4" onclick="toggleWeeklyDayBtn(4)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs">木</button>
+            <button type="button" data-day="5" onclick="toggleWeeklyDayBtn(5)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs">金</button>
+            <button type="button" data-day="6" onclick="toggleWeeklyDayBtn(6)" class="weekly-day-btn py-1.5 pixel-btn bg-room-bg text-xs text-sky-600">土</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">時間（任意）</label>
+            <input type="time" id="sched-time" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">予定タイトル</label>
+            <input type="text" id="sched-title" placeholder="例：病院、バイト、ゴミ出し" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeScheduleModal()" class="flex-1 py-2 pixel-btn bg-room-bg text-room-muted font-bold text-xs">キャンセル</button>
+          <button onclick="saveScheduleFromModal()" class="flex-1 py-2 pixel-btn bg-room-accent text-white font-bold text-xs">登録する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル：家計簿記録
+    ========================================== -->
+    <div id="kakeibo-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-3.5 space-y-3 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 class="font-bold text-sm text-room-text">👛 支出・ノーマネーデーを記録</h3>
+          <button onclick="closeKakeiboModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">日付</label>
+            <input type="date" id="kb-date" class="w-full px-2 py-1.5 pixel-inset text-xs text-room-text" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">カテゴリ</label>
+            <select id="kb-category" class="w-full px-2 py-1.5 pixel-inset text-xs text-room-text">
+              <option value="食費">🍙 食費</option>
+              <option value="外食費">☕ 外食費</option>
+              <option value="日用品">🧴 日用品</option>
+              <option value="交通">🚃 交通</option>
+              <option value="交際">🎁 交際</option>
+              <option value="趣味">✨ 趣味</option>
+              <option value="その他">📦 その他</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-room-muted mb-0.5">金額（円）</label>
+          <input type="number" id="kb-amount" placeholder="例：850" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-room-muted mb-0.5">内容メモ（任意）</label>
+          <input type="text" id="kb-memo" placeholder="例：コンビニ、ランチ" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+        </div>
+
+        <button type="button" onclick="recordNoMoneyDay()" class="w-full py-1.5 pixel-btn bg-emerald-50 border-emerald-500 text-emerald-700 font-bold text-[11px]">
+          🍀 今日はお金を使わなかった（0円で記録）
+        </button>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeKakeiboModal()" class="flex-1 py-2 pixel-btn bg-room-bg text-room-muted font-bold text-xs">キャンセル</button>
+          <button onclick="addKakeibo()" class="flex-1 py-2 pixel-btn bg-room-accent text-white font-bold text-xs">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル：メモ作成・編集
+    ========================================== -->
+    <div id="memo-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+      <div class="pixel-box w-full max-w-sm p-3.5 space-y-2.5 page-transition my-auto">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-room-sub pb-2">
+          <h3 id="memo-modal-title" class="font-bold text-sm text-room-text">📝 メモを書く</h3>
+          <button onclick="closeMemoModal()" class="text-room-muted hover:text-room-text px-2 py-0.5 pixel-btn bg-room-bg text-xs">✕</button>
+        </div>
+
+        <input type="hidden" id="memo-edit-id" value="" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[10px] text-room-muted mb-0.5">タイトル</label>
+            <input type="text" id="memo-input-title" placeholder="タイトル（省略可）" class="w-full px-2.5 py-1.5 pixel-inset text-xs text-room-text" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-room-muted mb-0.5">タグ</label>
+            <select id="memo-input-tag" class="w-full px-2 py-1.5 pixel-inset text-xs text-room-text">
+              <option value="日常">日常</option>
+              <option value="買い物">買い物</option>
+              <option value="アイデア">アイデア</option>
+              <option value="大事">大事</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-room-muted mb-0.5">本文</label>
+          <textarea id="memo-input-content" rows="5" placeholder="メモしたい内容やURLを入力..." class="w-full p-2.5 pixel-inset text-xs text-room-text leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <label class="flex items-center gap-1.5 text-xs text-room-text cursor-pointer">
+          <input type="checkbox" id="memo-input-pinned" class="w-3.5 h-3.5 accent-slate-600" />
+          <span>📌 一覧の一番上にピン留めする</span>
+        </label>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeMemoModal()" class="flex-1 py-2 pixel-btn bg-room-bg text-room-muted font-bold text-xs">キャンセル</button>
+          <button onclick="saveMemo()" class="flex-1 py-2 pixel-btn bg-room-accent text-white font-bold text-xs">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- カスタム確認ダイアログ -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/45 z-50 hidden flex items-center justify-center p-4">
+      <div class="pixel-box w-full max-w-xs p-4 space-y-3.5 text-center">
+        <p id="confirm-message" class="text-xs text-room-text leading-relaxed pt-1"></p>
+        <div class="flex gap-2">
+          <button id="confirm-cancel-btn" class="flex-1 py-2 pixel-btn bg-room-bg text-room-muted font-bold text-xs">やめる</button>
+          <button id="confirm-ok-btn" class="flex-1 py-2 pixel-btn bg-room-accent text-white font-bold text-xs">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-room-accentDark text-white border-2 border-white text-xs px-4 py-2 shadow-[3px_3px_0px_#4C566A] z-50 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+      保存しました
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 完全ローカル完結型 ドット絵ライフログWebアプリ
+     * ============================================================================
+     */
+
+    const DB_NAME = 'MyRoomLifelogDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'appData';
+    const DATA_KEY = 'lifelog_state_v1';
+
+    let dbInstance = null;
+    let currentView = 'home';
+    let currentKakeiboYearMonth = '';
+    let selectedKakeiboDate = '';
+    let currentKakeiboTab = 'cal';
+    let currentScheduleYearMonth = '';
+    let selectedScheduleDate = '';
+    let scheduleModalMode = 'single';
+    let selectedWeeklyDays = [];
+    let currentMemoFilterTag = 'すべて';
+    let triviaCycleOffset = 0;
+
+    // 366日分「今日は何の日」データ（月-日）
+    const WHAT_DAY_MAP = {
+      '1-1': '元日・初詣の日', '1-2': '初夢の日・書初めの日', '1-3': 'ひとみの日・箱根駅伝復路', '1-4': '石の日・御用始め',
+      '1-5': 'いちごの日・囲碁の日', '1-6': 'ケーキの日・色の日', '1-7': '七草の節句・爪切りの日', '1-8': 'イヤホンの日・勝負事の日',
+      '1-9': 'クイズの日・風邪の日', '1-10': '110番の日・糸引き納豆の日', '1-11': '鏡開き・塩の日', '1-12': 'スキーの日・いいにんじんの日',
+      '1-13': 'たばこの日・咸臨丸出航記念日', '1-14': '愛と希望と勇気の日・タロとジロの日', '1-15': '小正月・いちごの日', '1-16': 'ヒーローの日・禁酒の日',
+      '1-17': 'おむすびの日・防災とボランティアの日', '1-18': '118番の日・都バスの日', '1-19': 'のど自慢の日・家庭消火器点検の日', '1-20': 'シマエナガの日・玉の輿の日',
+      '1-21': '料理番組の日・スイートピーの日', '1-22': 'カレーの日・ジャズの日', '1-23': 'アーモンドの日・電子メールの日', '1-24': '郵便制度施行記念日・ゴールドラッシュデー',
+      '1-25': '中華まんの日・ホットケーキの日', '1-26': '文化財防火デー・コラーゲンの日', '1-27': '国旗制定記念日・求婚の日', '1-28': '衣類乾燥機の日・コピーライターの日',
+      '1-29': '昭和基地開設記念日・タウン情報の日', '1-30': '3分間電話の日・孝明天皇祭', '1-31': '愛妻の日・生命保険の日',
+      '2-1': 'テレビ放送記念日・ニオイの日', '2-2': 'ツインテールの日・節分（年による）', '2-3': '節分・絵手紙の日', '2-4': '立春・ぷよの日',
+      '2-5': '笑顔の日・ふたごの日', '2-6': '海苔の日・抹茶の日', '2-7': 'フナの日・北方領土の日', '2-8': 'にわとりの日・針供養',
+      '2-9': '肉の日・ふくの日', '2-10': 'ニットの日・ふとんの日', '2-11': '建国記念の日・わんこそば記念日', '2-12': 'ブラジャーの日・ペニシリン記念日',
+      '2-13': '苗字制定記念日・NISAの日', '2-14': 'バレンタインデー・煮干しの日', '2-15': '春一番名付けの日・お菓子の日', '2-16': '天気図記念日・寒天の日',
+      '2-17': '天使の囁き記念日・ガチャの日', '2-18': 'エアメールの日・方言の日', '2-19': 'プロレスの日・雨水', '2-20': '旅券の日・アレルギーの日',
+      '2-21': '漱石の日・国際母語デー', '2-22': '猫の日・おでんの日', '2-23': '天皇誕生日・富士山の日', '2-24': '鉄道スト記念日・クロスカントリーの日',
+      '2-25': '夕刊紙の日・ヱビスビールの日', '2-26': '咸臨丸の日・包むの日', '2-27': 'Pokémon Day・新選組の日', '2-28': 'ビスケットの日・バカヤローの日', '2-29': 'にんにくの日・うるう日',
+      '3-1': 'マーチの日・マヨネーズの日', '3-2': 'ミニぶたの日・ミニーマウスの日', '3-3': 'ひな祭り・耳の日', '3-4': 'ミシンの日・サッシの日',
+      '3-5': 'サンゴの日・スチュワーデスの日', '3-6': '弟の日・スポーツ新聞の日', '3-7': 'サウナの日・消防記念日', '3-8': 'みつばちの日・さやえんどうの日',
+      '3-9': 'サンキューの日・記念切手記念日', '3-10': '砂糖の日・ミントの日', '3-11': 'いのちの日・パンダ発見の日', '3-12': 'スイーツの日・サイフの日',
+      '3-13': 'サンドイッチデー・新選組の日', '3-14': 'ホワイトデー・円周率の日', '3-15': '靴の記念日・オリーブの日', '3-16': '国立公園指定記念日・財務の日',
+      '3-17': '漫画週刊誌の日・セントパトリックスデー', '3-18': '精霊の日・点字ブロックの日', '3-19': 'ミュージックの日・カメラ発明記念日', '3-20': '春分の日・LPレコードの日',
+      '3-21': 'ランドセルの日・国際森林デー', '3-22': '放送記念日・世界水の日', '3-23': '世界気象デー・ホットサンドを楽しむ日', '3-24': 'マネキン記念日・ホスピタリティデー',
+      '3-25': '電気記念日・散歩にゴーの日', '3-26': 'カチューシャの日・楽聖忌', '3-27': 'さくらの日・世界演劇の日', '3-28': 'シルクロードの日・三ツ矢サイダーの日',
+      '3-29': 'マリモの日・作業服の日', '3-30': 'マフィアの日・国立競技場落成記念日', '3-31': 'オーケストラの日・エッフェル塔落成記念日',
+      '4-1': 'エイプリルフール・トレーニングの日', '4-2': '国際子どもの本の日・週刊誌の日', '4-3': 'いんげん豆の日・シーサーの日', '4-4': 'あんぱんの日・幸せの日',
+      '4-5': 'ヘアカットの日・デビューの日', '4-6': '城の日・コンビーフの日', '4-7': '世界保健デー・鉄腕アトムの誕生日', '4-8': '花まつり・タイヤの日',
+      '4-9': '大仏の日・美術品の日', '4-10': '駅弁の日・インテリアを考える日', '4-11': 'ガッツポーズの日・メートル法公布記念日', '4-12': 'パンの記念日・世界宇宙飛行の日',
+      '4-13': '喫茶店の日・決闘の日', '4-14': 'オレンジデー・椅子の日', '4-15': 'ヘリコプターの日・よいこの日', '4-16': 'チャップリンデー・女子マラソンの日',
+      '4-17': 'なすび記念日・恐竜の日', '4-18': '発明の日・よい歯の日', '4-19': '地図の日・飼育の日', '4-20': '郵政記念日・女子大の日',
+      '4-21': '民放の日・川根茶の日', '4-22': 'アースデイ・よい夫婦の日', '4-23': '子ども読書の日・シジミの日', '4-24': '植物学の日・日本ダービー記念日',
+      '4-25': '世界ペンギンの日・ファーストペイデー', '4-26': 'よい風呂の日・七人の侍の日', '4-27': '哲学の日・悪妻の日', '4-28': '象の日・缶ジュース発売記念日',
+      '4-29': '昭和の日・羊肉の日', '4-30': '図書館記念日・国際ジャズデー',
+      '5-1': 'スズランの日・恋が始まる日', '5-2': 'えんぴつ記念日・緑茶の日', '5-3': '憲法記念日・リカちゃんの誕生日', '5-4': 'みどりの日・スターウォーズの日',
+      '5-5': 'こどもの日・わかめの日', '5-6': 'コロッケの日・ゴムの日', '5-7': 'コナモンの日・博士の日', '5-8': 'ゴーヤーの日・世界赤十字デー',
+      '5-9': 'アイスクリームの日・悟空の日', '5-10': 'コットンの日・メイドの日', '5-11': 'ご当地キャラの日・長良川鵜飼開き', '5-12': '看護の日・アセロラの日',
+      '5-13': 'メイストームデー・愛犬の日', '5-14': '温度計の日・種痘記念日', '5-15': 'ヨーグルトの日・沖縄本土復帰記念日', '5-16': '旅の日・性交禁忌の日',
+      '5-17': 'お茶漬けの日・高血圧の日', '5-18': 'ことばの日・国際博物館の日', '5-19': 'ボクシングの日・シュークリームの日', '5-20': 'ローマ字の日・世界ミツバチの日',
+      '5-21': '小学校開校の日・探偵の日', '5-22': 'ガールスカウトの日・サイクリングの日', '5-23': 'キスの日・ラブレターの日', '5-24': 'ゴルフ場記念日・伊達巻の日',
+      '5-25': '広辞苑記念日・プリンの日', '5-26': 'ル・マンの日・東名高速全通記念日', '5-27': '百人一首の日・小松菜の日', '5-28': '花火の日・ゴルフ記念日',
+      '5-29': '幸福の日・こんにゃくの日', '5-30': 'ごみゼロの日・アーモンドミルクの日', '5-31': '世界禁煙デー・そばの日',
+      '6-1': '写真の日・牛乳の日', '6-2': 'ローズの日・横浜港開港記念日', '6-3': '測量の日・ポン酢の日', '6-4': '虫歯予防デー・蒸しパンの日',
+      '6-5': '環境の日・ロゴマークの日', '6-6': '楽器の日・ロールケーキの日', '6-7': 'むち打ち治療の日・母親大会記念日', '6-8': '世界海洋デー・ヴァイキングの日',
+      '6-9': 'ロックの日・勾玉の日', '6-10': '時の記念日・ミルクキャラメルの日', '6-11': '傘の日・入梅', '6-12': '恋人の日・日記の日',
+      '6-13': '小さな親切運動スタートの日・はやぶさの日', '6-14': '世界献血者デー・手羽先記念日', '6-15': 'オウムとインコの日・生姜の日', '6-16': '和菓子の日・無重力の日',
+      '6-17': 'おまわりさんの日・砂漠化および干ばつと闘う世界デー', '6-18': 'おにぎりの日・海外移住の日', '6-19': '朗読の日・ベースボール記念日', '6-20': 'ペパーミントデー・世界難民の日',
+      '6-21': '夏至・スナックの日', '6-22': 'ボウリングの日・かにの日', '6-23': 'オリンピックデー・沖縄慰霊の日', '6-24': 'UFOの日・ドレミの日',
+      '6-25': 'サザンオールスターズデビュー記念日・住宅デー', '6-26': '露天風呂の日・雷記念日', '6-27': 'ちらし寿司の日・メディアリテラシーの日', '6-28': 'パフェの日・貿易記念日',
+      '6-29': '星の王子さまの日・佃煮の日', '6-30': 'ハーフタイムデー・アインシュタイン記念日',
+      '7-1': 'びわ湖の日・郵便番号記念日', '7-2': 'うどんの日・たわしの日', '7-3': 'ソフトクリームの日・波の日', '7-4': '梨の日・シーザーサラダの日',
+      '7-5': 'ビキニスタイルの日・穴子の日', '7-6': 'サラダ記念日・ピアノの日', '7-7': '七夕・カルピスの日', '7-8': '質屋の日・なはの日',
+      '7-9': 'ジェットコースターの日・ほおずき市', '7-10': '納豆の日・ウルトラマンの日', '7-11': 'ラーメンの日・セブンイレブンの日', '7-12': '人間ドックの日・洋食器の日',
+      '7-13': 'ナイスの日・オカルト記念日', '7-14': 'ひまわりの日・ゼリーの日', '7-15': 'ファミコンの日・マンゴーの日', '7-16': '駅弁記念日・虹の日',
+      '7-17': '理学療法の日・東京の日', '7-18': '光化学スモッグの日・ネルソンマンデラデー', '7-19': 'サイボーグ009の日・戦後民主主義到来の日', '7-20': 'ハンバーガーの日・月面着陸の日',
+      '7-21': '自然公園の日・神前結婚記念日', '7-22': 'ナッツの日・下駄の日', '7-23': '文月ふみの日・天ぷらの日', '7-24': '劇画の日・テレワークデイ',
+      '7-25': 'かき氷の日・知覚過敏の日', '7-26': '幽霊の日・ポツダム宣言記念日', '7-27': 'スイカの日・政治を考える日', '7-28': '菜っ葉の日・なにわの日',
+      '7-29': 'アマチュア無線の日・福神漬の日', '7-30': '梅干しの日・プロレス記念日', '7-31': '蓄音機の日・パラグライダー記念日',
+      '8-1': '水の日・花火の日', '8-2': 'ハーブの日・パンツの日', '8-3': 'はちみつの日・ハサミの日', '8-4': '箸の日・栄養の日',
+      '8-5': 'タクシーの日・発酵の日', '8-6': 'ハムの日・広島平和記念日', '8-7': 'バナナの日・花の日', '8-8': '笑いの日・タコの日',
+      '8-9': 'ムーミンの日・野球の日', '8-10': 'ハートの日・焼き鳥の日', '8-11': '山の日・ガンバレの日', '8-12': 'ハイジの日・君が代記念日',
+      '8-13': '左利きの日・函館夜景の日', '8-14': '専売特許の日・裸足の記念日', '8-15': '終戦記念日・刺身の日', '8-16': '女子大生の日・五山送り火',
+      '8-17': 'パイナップルの日・プロ野球ナイター記念日', '8-18': '米の日・高校野球記念日', '8-19': 'バイクの日・俳句の日', '8-20': '蚊の日・交通信号設置記念日',
+      '8-21': '噴水の日・パーフェクトの日', '8-22': 'チンチン電車の日・金シャチの日', '8-23': '白虎隊の日・ウクレレの日', '8-24': '愛酒の日・バニラアイスの日',
+      '8-25': '即席ラーメン記念日・川柳発祥の日', '8-26': 'レインボーブリッジの日・ユースホステルの日', '8-27': 'ジェラートの日・男はつらいよの日', '8-28': 'バイオリンの日・テレビCMの日',
+      '8-29': '焼肉の日・ケーブルカーの日', '8-30': '冒険家の日・ハッピーサンシャインデー', '8-31': '野菜の日・I love youの日',
+      '9-1': '防災の日・キウイの日', '9-2': '宝くじの日・靴の日', '9-3': 'ドラえもんの誕生日・グミの日', '9-4': '櫛の日・クラシック音楽の日',
+      '9-5': '国民栄誉賞の日・クリーンコールデー', '9-6': '黒の日・妹の日', '9-7': 'クリーナーの日・CMソングの日', '9-8': 'ニューヨークの日・サンフランシスコ平和条約調印記念日',
+      '9-9': '重陽の節句・救急の日', '9-10': '牛タンの日・屋外広告の日', '9-11': '警察相談の日・たんぱく質の日', '9-12': '宇宙の日・マラソンの日',
+      '9-13': '世界の法の日・北斗の拳の日', '9-14': 'コスモスの日・食いしん坊の日', '9-15': '老人の日・ひじきの日', '9-16': '競馬の日・ハイビジョンの日',
+      '9-17': 'イタリア料理の日・モノレール開業記念日', '9-18': 'かいわれ大根の日・しまくとぅばの日', '9-19': '苗字の日・育休を考える日', '9-20': 'バスの日・空の日',
+      '9-21': 'ファッションショーの日・国際平和デー', '9-22': 'フィットネスの日・孤児院の日', '9-23': '秋分の日・不動産の日', '9-24': '清掃の日・畳の日',
+      '9-25': '主婦休みの日・10円カレーの日', '9-26': 'ワープロの日・台風襲来の日', '9-27': '世界観光の日・女性ドライバーの日', '9-28': 'パソコン記念日・プライバシーデー',
+      '9-29': '招き猫の日・クリーニングの日', '9-30': 'クレーンの日・くるみの日',
+      '10-1': 'コーヒーの日・メガネの日', '10-2': '豆腐の日・望遠鏡の日', '10-3': '登山の日・アンパンマンの日', '10-4': '天使の日・イワシの日',
+      '10-5': 'レモンの日・時刻表記念日', '10-6': '国際協力の日・トムの日', '10-7': 'ミステリー記念日・盗難防止の日', '10-8': '木の日・骨と関節の日',
+      '10-9': 'トラックの日・塾の日', '10-10': '目の愛護デー・お好み焼きの日', '10-11': 'ウインクの日・鉄道安全確認の日', '10-12': '豆乳の日・コロンブスデー',
+      '10-13': 'さつまいもの日・引っ越しの日', '10-14': '鉄道の日・プーさんの日', '10-15': 'きのこの日・たすけあいの日', '10-16': 'ボスの日・世界食糧デー',
+      '10-17': 'カラオケ文化の日・貯蓄の日', '10-18': '冷凍食品の日・ミニスカートの日', '10-19': 'バーゲンの日・海外旅行の日', '10-20': '頭髪の日・リサイクルの日',
+      '10-21': 'あかりの日・国際反戦デー', '10-22': '平安遷都の日・パラシュートの日', '10-23': '電信電話記念日・津軽弁の日', '10-24': '文鳥の日・国連デー',
+      '10-25': '世界パスタデー・リクエストの日', '10-26': 'きしめんの日・デニムの日', '10-27': '読書の日・テディベアズデー', '10-28': 'パンダ来日の日・群馬県民の日',
+      '10-29': 'インターネット誕生日・おしぼりの日', '10-30': '卵かけごはんの日・初恋の日', '10-31': 'ハロウィン・日本茶の日',
+      '11-1': '犬の日・紅茶の日', '11-2': 'タイツの日・書道の日', '11-3': '文化の日・まんがの日', '11-4': 'いい推しの日・ユネスコ憲章記念日',
+      '11-5': 'いいりんごの日・縁結びの日', '11-6': 'お見合い記念日・アパート記念日', '11-7': '鍋の日・ココアの日', '11-8': 'いい歯の日・信楽焼の日',
+      '11-9': '119番の日・換気の日', '11-10': 'トイレの日・エレベーターの日', '11-11': 'ポッキー＆プリッツの日・チーズの日', '11-12': '洋服記念日・皮膚の日',
+      '11-13': '茨城県民の日・うるしの日', '11-14': '埼玉県民の日・パチンコの日', '11-15': '七五三・きものの日', '11-16': '幼稚園記念日・いいいろ塗装の日',
+      '11-17': '将棋の日・蓮根の日', '11-18': 'ミッキーマウスの誕生日・土木の日', '11-19': '緑のおばさんの日・いい息の日', '11-20': 'ピザの日・毛皮の日',
+      '11-21': 'インターネット記念日・フライドチキンの日', '11-22': 'いい夫婦の日・ボタンの日', '11-23': '勤労感謝の日・手袋の日', '11-24': '和食の日・オペラ記念日',
+      '11-25': 'OLの日・ハイビジョンの日', '11-26': 'いい風呂の日・ペンの日', '11-27': 'ノーベル賞制定記念日・更生保護記念日', '11-28': 'フランスパンの日・太平洋記念日',
+      '11-29': 'いい肉の日・議会開設記念日', '11-30': '絵本の日・カメラの日',
+      '12-1': '映画の日・カイロの日', '12-2': '日本人宇宙飛行記念日・ビフィズス菌の日', '12-3': 'カレンダーの日・奇術の日', '12-4': 'E.T.の日・血清療法の日',
+      '12-5': 'アルバムの日・バミューダトライアングルの日', '12-6': 'シンフォニー記念日・姉の日', '12-7': 'クリスマスツリーの日・国際民間航空デー', '12-8': '針供養・事納め',
+      '12-9': '地球感謝の日・マウスの誕生日', '12-10': 'ノーベル賞授賞式の日・アロエヨーグルトの日', '12-11': '胃腸の日・百円玉記念日', '12-12': '漢字の日・バッテリーの日',
+      '12-13': 'ビタミンの日・正月事始め', '12-14': '南極の日・忠臣蔵の日', '12-15': '観光バスの日・年賀郵便特別取扱開始日', '12-16': '電話創業の日・紙の記念日',
+      '12-17': '飛行機の日・明治ブルガリアヨーグルトの日', '12-18': '東京駅完成記念日・国際移民デー', '12-19': '日本人初飛行の日・国際南南協力デー', '12-20': 'デパート開業の日・ブリの日',
+      '12-21': 'バスケットボールの日・遠距離恋愛の日', '12-22': '冬至・スープの日', '12-23': '東京タワー完工の日・テレホンカードの日', '12-24': 'クリスマスイブ・納めの地蔵',
+      '12-25': 'クリスマス・スケートの日', '12-26': 'プロ野球誕生の日・ボクシングデー', '12-27': '浅草仲見世記念日・ピーターパンの日', '12-28': 'ディスクジョッキーの日・官公庁御用納め',
+      '12-29': 'シャンソンの日・清水トンネル貫通記念日', '12-30': '地下鉄記念日・KEIRINグランプリ', '12-31': '大晦日・シンデレラデー'
+    };
+
+    // キャラクターが教えてくれる今日の豆知識・雑学リスト
+    const DAILY_TRIVIA_LIST = [
+      '犬の鼻の模様（鼻紋）は人間の指紋と同じで、1匹ずつ全部ちがうんだよ🐶',
+      '猫がゴロゴロ喉を鳴らす音には、人のストレスを和らげる癒やし効果があるんだって🐱',
+      'ラッコは寝るときに波に流されないよう、仲間と手をつないで寝るんだよ🦦',
+      'ペンギンはプロポーズするときに、一番きれいな小石をプレゼントするんだって🐧',
+      'コアラは1日のうち約20時間も寝て過ごす、動物界トップクラスの寝んね上手だよ🐨',
+      'シロクマの毛は白く見えるけど、実は透明なストロー状で、地肌は真っ黒なんだよ🐻‍❄️',
+      'カバの汗はピンク色をしていて、日焼け止めと殺菌の役割をしているんだって🦛',
+      'キリンの睡眠時間は1日わずか20分くらい！立ったまま寝ることもあるんだよ🦒',
+      'フクロウは首を左右に約270度も回すことができるんだって🦉',
+      'イルカは脳の半分ずつを交互に眠らせるから、泳ぎながら寝ることができるんだよ🐬',
+      'あくびは脳の温度を下げてスッキリさせるための自然なリセット機能なんだって☕',
+      '虹は地上からは半円に見えるけど、飛行機から見ると丸い輪っかになって見えるんだよ🌈',
+      'バナナは木ではなく、実は「草」の仲間なんだって🍌',
+      'いちばん硬い宝石のダイヤモンドも、実はハンマーで叩くと割れてしまうんだよ💎',
+      '人間の鼻はなんと1兆種類以上のニオイを嗅ぎ分ける力があるんだって👃',
+      'ホットミルクを飲むと眠くなるのは、心の安心感と体温変化によるリラックス効果なんだよ🥛',
+      'ハチミツは殺菌力がとても強いから、3000年前の遺跡から見つかったものも食べられるんだって🍯',
+      'フラミンゴがピンク色なのは、食べているエビや藻の色素によるものなんだよ🦩',
+      'パンダのしっぽは黒ではなく、実は「白」なんだよ🐼',
+      '宇宙空間は無重力だから、身長が地球にいるときより2〜5cmほど伸びるんだって🚀',
+      'タコには心臓が3つ、脳が9つもある不思議な生き物なんだよ🐙',
+      '猫は甘みを感じる味覚がないから、甘いお菓子には興味を示さないんだって🍰',
+      '犬が嬉しいときにしっぽを振るときは、少し右側に傾いて振れることが多いんだよ🐾',
+      'くしゃみの初速は新幹線なみの時速300km近く出ることもあるんだって！',
+      '世界一短い曲はギネス認定されていて、演奏時間はわずか1.3秒なんだよ🎵',
+      '鉛筆1本で書ける線の長さは、なんと約50km（フルマラソン以上）もあるんだって✏️',
+      'カメレオンが体の色を変えるのは、保護色だけでなく気分や体温調節のためでもあるんだよ🦎',
+      'カンガルーは後ろ向きに歩くことができない生き物なんだって🦘',
+      '朝起きてコップ1杯のお水を飲むと、眠っていた胃腸がやさしく目覚めるよ💧',
+      '笑うと免疫細胞が活性化して、たった数分でも気分が前向きになりやすいんだって✨'
+    ];
+
+    // ドット絵キャラプリセット定義
+    const PIXEL_PRESET_SPECS = [
+      {
+        id: 'preset_green_twin',
+        name: '緑ジャージツインテ',
+        hairMain: '#52B788',
+        hairShade: '#2D6A4F',
+        eyeColor: '#FF758F',
+        topMain: '#40916C',
+        topSub: '#FFFFFF',
+        skirtColor: '#2B2D42',
+        sockColor: '#FFFFFF',
+        shoeColor: '#2B2D42',
+        style: 'twintails'
+      },
+      {
+        id: 'preset_blue_bob',
+        name: '青ボブ制服',
+        hairMain: '#3A5A9B',
+        hairShade: '#243B6B',
+        eyeColor: '#48CAE4',
+        topMain: '#386641',
+        topSub: '#F8F9FA',
+        skirtColor: '#2B2D42',
+        sockColor: '#FFFFFF',
+        shoeColor: '#2B2D42',
+        style: 'bluebob'
+      },
+      {
+        id: 'preset_pink_hoodie',
+        name: 'ピンク髪萌え袖',
+        hairMain: '#F28482',
+        hairShade: '#C85A53',
+        eyeColor: '#4CC9F0',
+        topMain: '#CED4DA',
+        topSub: '#6C757D',
+        skirtColor: '#2B2D42',
+        sockColor: '#2B2D42',
+        shoeColor: '#FFFFFF',
+        style: 'oversized'
+      },
+      {
+        id: 'preset_headphone',
+        name: 'ヘッドホンボブ',
+        hairMain: '#4A5745',
+        hairShade: '#2F382C',
+        eyeColor: '#F4A261',
+        topMain: '#D8E2DC',
+        topSub: '#84A59D',
+        skirtColor: '#3D405B',
+        sockColor: '#FFFFFF',
+        shoeColor: '#3D405B',
+        style: 'headphones'
+      },
+      {
+        id: 'preset_beanie',
+        name: '緑ニット帽',
+        hairMain: '#B5838D',
+        hairShade: '#6D6875',
+        eyeColor: '#4CC9F0',
+        topMain: '#495057',
+        topSub: '#ADB5BD',
+        skirtColor: '#6B705C',
+        sockColor: '#FFFFFF',
+        shoeColor: '#2B2D42',
+        style: 'beanie'
+      },
+      {
+        id: 'preset_cap_purple',
+        name: '黒キャップワンピ',
+        hairMain: '#4A306D',
+        hairShade: '#2D1B46',
+        eyeColor: '#FF4D6D',
+        topMain: '#F8F9FA',
+        topSub: '#52B788',
+        skirtColor: '#E9ECEF',
+        sockColor: '#52B788',
+        shoeColor: '#2B2D42',
+        style: 'cap'
+      }
+    ];
+
+    const generatedPresets = {};
+
+    function buildPetPixelPresets() {
+      const O = '#1D1E2C';
+      const W = '#FFFFFF';
+
+      // 1. お花スタイのふわふわ白プードル（preset_dog）
+      {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 240;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const p = 10;
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x * p, y * p, w * p, h * p);
+        };
+
+        const FUR = '#FFFDF9';
+        const FUR_SH = '#EDE5D8';
+        const EAR = '#E5D3B3';
+        const EYE = '#231815';
+
+        px(8, 2, 8, 1, O);
+        px(6, 3, 12, 1, O);
+        px(5, 4, 14, 7, O);
+        px(7, 3, 10, 8, FUR);
+        px(6, 4, 12, 6, FUR);
+        px(5, 7, 14, 3, FUR);
+        px(6, 10, 12, 1, FUR_SH);
+
+        px(3, 5, 2, 4, O);
+        px(4, 5, 2, 4, EAR);
+        px(19, 5, 2, 4, O);
+        px(18, 5, 2, 4, EAR);
+
+        px(8, 6, 2, 2, EYE);
+        px(8, 6, 1, 1, W);
+        px(14, 6, 2, 2, EYE);
+        px(14, 6, 1, 1, W);
+        px(11, 8, 2, 1, EYE);
+        px(10, 9, 4, 1, FUR_SH);
+
+        px(6, 11, 12, 3, O);
+        px(7, 11, 10, 2, '#FFD166');
+        px(8, 11, 3, 3, '#FF8FA3');
+        px(9, 12, 1, 1, '#FFE066');
+        px(12, 11, 3, 3, '#80ED99');
+        px(13, 12, 1, 1, '#F28482');
+
+        px(7, 14, 10, 7, O);
+        px(8, 14, 8, 6, FUR);
+        px(11, 14, 2, 5, FUR_SH);
+        px(8, 17, 3, 4, FUR);
+        px(13, 17, 3, 4, FUR);
+        px(11, 17, 2, 4, O);
+        px(6, 18, 2, 3, O);
+        px(7, 18, 1, 2, FUR_SH);
+        px(17, 17, 2, 3, O);
+        px(17, 18, 1, 1, FUR);
+        px(7, 21, 4, 1, O);
+        px(13, 21, 4, 1, O);
+
+        const fullImg = c.toDataURL('image/png');
+        const ac = document.createElement('canvas');
+        ac.width = 160;
+        ac.height = 160;
+        const actx = ac.getContext('2d');
+        actx.imageSmoothingEnabled = false;
+        actx.fillStyle = '#E6ECF5';
+        actx.fillRect(0, 0, 160, 160);
+        actx.drawImage(c, 30, 10, 180, 160, 0, 0, 160, 160);
+
+        generatedPresets['preset_dog'] = {
+          id: 'preset_dog',
+          name: '🐶 白プードル',
+          fullImg,
+          avatarImg: ac.toDataURL('image/png')
+        };
+      }
+
+      // 2. 立ち耳＆ミント首輪のふわふわクリームワンコ（preset_cream_dog）
+      {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 240;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const p = 10;
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x * p, y * p, w * p, h * p);
+        };
+
+        const CREAM = '#F4C98E';
+        const CREAM_D = '#DDA663';
+        const CREAM_L = '#FCE4BD';
+        const FACE_W = '#FFFDF9';
+        const EAR_IN = '#F2A6A6';
+        const NOSE = '#8D5B53';
+        const EYE = '#2B1D16';
+        const COLLAR = '#84DCC6';
+
+        px(5, 1, 3, 1, O);
+        px(4, 2, 1, 4, O);
+        px(8, 2, 1, 3, O);
+        px(5, 2, 3, 4, CREAM);
+        px(6, 3, 2, 2, EAR_IN);
+
+        px(16, 1, 3, 1, O);
+        px(15, 2, 1, 3, O);
+        px(19, 2, 1, 4, O);
+        px(16, 2, 3, 4, CREAM);
+        px(16, 3, 2, 2, EAR_IN);
+
+        px(8, 3, 8, 1, O);
+        px(4, 5, 16, 6, O);
+        px(3, 6, 18, 4, O);
+        px(5, 4, 14, 7, CREAM);
+        px(4, 6, 16, 4, CREAM);
+
+        px(8, 5, 2, 1, FACE_W);
+        px(14, 5, 2, 1, FACE_W);
+        px(7, 6, 10, 4, FACE_W);
+        px(8, 10, 8, 1, FACE_W);
+
+        px(8, 6, 2, 2, EYE);
+        px(8, 6, 1, 1, W);
+        px(14, 6, 2, 2, EYE);
+        px(14, 6, 1, 1, W);
+        px(11, 8, 2, 2, NOSE);
+        px(10, 10, 4, 1, '#5A4640');
+
+        px(6, 11, 12, 1, O);
+        px(7, 11, 10, 1, COLLAR);
+
+        px(5, 12, 14, 8, O);
+        px(6, 12, 12, 7, CREAM);
+        px(7, 12, 10, 5, CREAM_L);
+        px(15, 13, 3, 6, CREAM_D);
+
+        px(6, 17, 4, 4, CREAM_L);
+        px(12, 17, 4, 4, CREAM_L);
+        px(10, 17, 2, 4, O);
+        px(5, 21, 12, 1, O);
+
+        px(19, 14, 2, 4, O);
+        px(18, 15, 2, 3, CREAM);
+
+        const fullImg = c.toDataURL('image/png');
+        const ac = document.createElement('canvas');
+        ac.width = 160;
+        ac.height = 160;
+        const actx = ac.getContext('2d');
+        actx.imageSmoothingEnabled = false;
+        actx.fillStyle = '#E6ECF5';
+        actx.fillRect(0, 0, 160, 160);
+        actx.drawImage(c, 25, 5, 190, 165, 0, 0, 160, 160);
+
+        generatedPresets['preset_cream_dog'] = {
+          id: 'preset_cream_dog',
+          name: '🐕 クリームワンコ',
+          fullImg,
+          avatarImg: ac.toDataURL('image/png')
+        };
+      }
+
+      // 3. 茶トラ白の子猫（preset_cat）
+      {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 240;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const p = 10;
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x * p, y * p, w * p, h * p);
+        };
+
+        const GINGER = '#E2A36B';
+        const GINGER_D = '#C27D44';
+        const EAR_IN = '#F4ACB7';
+        const EYE = '#3B2314';
+
+        px(6, 2, 3, 3, O);
+        px(7, 3, 2, 2, GINGER);
+        px(7, 4, 1, 1, EAR_IN);
+
+        px(15, 2, 3, 3, O);
+        px(15, 3, 2, 2, GINGER);
+        px(16, 4, 1, 1, EAR_IN);
+
+        px(6, 4, 12, 1, O);
+        px(5, 5, 14, 6, O);
+        px(6, 5, 12, 5, GINGER);
+        px(11, 5, 2, 2, GINGER_D);
+        px(8, 5, 1, 1, GINGER_D);
+        px(15, 5, 1, 1, GINGER_D);
+
+        px(6, 8, 12, 2, W);
+        px(10, 7, 4, 3, W);
+
+        px(7, 6, 3, 3, EYE);
+        px(7, 6, 1, 1, W);
+        px(14, 6, 3, 3, EYE);
+        px(14, 6, 1, 1, W);
+        px(11, 8, 2, 1, '#FF8FA3');
+
+        px(6, 11, 12, 9, O);
+        px(7, 11, 9, 8, W);
+        px(14, 11, 3, 8, GINGER);
+        px(15, 13, 2, 1, GINGER_D);
+        px(15, 16, 2, 1, GINGER_D);
+
+        px(7, 16, 3, 4, W);
+        px(11, 16, 3, 4, W);
+        px(10, 16, 1, 4, O);
+        px(6, 20, 9, 1, O);
+
+        px(18, 14, 2, 5, O);
+        px(18, 15, 1, 4, GINGER);
+        px(19, 13, 2, 2, O);
+        px(19, 14, 1, 1, GINGER_D);
+
+        const fullImg = c.toDataURL('image/png');
+        const ac = document.createElement('canvas');
+        ac.width = 160;
+        ac.height = 160;
+        const actx = ac.getContext('2d');
+        actx.imageSmoothingEnabled = false;
+        actx.fillStyle = '#E6ECF5';
+        actx.fillRect(0, 0, 160, 160);
+        actx.drawImage(c, 35, 10, 170, 150, 0, 0, 160, 160);
+
+        generatedPresets['preset_cat'] = {
+          id: 'preset_cat',
+          name: '🐱 ちゃしろ子猫',
+          fullImg,
+          avatarImg: ac.toDataURL('image/png')
+        };
+      }
+    }
+
+    function buildPixelArtPresets() {
+      buildPetPixelPresets();
+      const O = '#1D1E2C';
+      const S = '#FFE8D6';
+      const SS = '#F3C6A5';
+      const W = '#FFFFFF';
+      const BLUSH = '#F4978E';
+
+      PIXEL_PRESET_SPECS.forEach((spec) => {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 320;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        const p = 10;
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(x * p, y * p, w * p, h * p);
+        };
+
+        if (spec.style === 'twintails') {
+          px(3, 8, 3, 7, O);
+          px(4, 9, 2, 5, spec.hairMain);
+          px(18, 8, 3, 7, O);
+          px(18, 9, 2, 5, spec.hairMain);
+        }
+        px(7, 3, 10, 1, O);
+        px(6, 4, 12, 1, O);
+        px(5, 5, 14, 10, O);
+        px(6, 5, 12, 9, spec.hairMain);
+        px(6, 12, 12, 2, spec.hairShade);
+
+        if (spec.style === 'beanie') {
+          px(12, 0, 4, 1, O);
+          px(9, 1, 7, 1, O);
+          px(7, 2, 9, 2, O);
+          px(10, 1, 5, 2, '#40916C');
+          px(8, 2, 7, 2, '#52B788');
+          px(6, 4, 12, 3, O);
+          px(7, 4, 10, 2, '#40916C');
+          px(9, 5, 2, 1, '#4CC9F0');
+          px(11, 5, 2, 1, '#F72585');
+        } else if (spec.style === 'cap') {
+          px(6, 2, 10, 1, O);
+          px(5, 3, 13, 3, O);
+          px(6, 3, 9, 2, '#94A3B8');
+          px(14, 4, 4, 1, '#475569');
+        } else if (spec.style === 'headphones') {
+          px(7, 2, 10, 1, '#E2E8F0');
+          px(4, 8, 2, 4, O);
+          px(4, 9, 1, 2, W);
+          px(18, 8, 2, 4, O);
+          px(19, 9, 1, 2, W);
+        }
+
+        px(7, 7, 10, 7, S);
+        px(7, 7, 10, 1, SS);
+        px(6, 5, 12, 3, spec.hairMain);
+        px(6, 8, 2, 2, spec.hairMain);
+        px(9, 8, 2, 1, spec.hairMain);
+        px(13, 8, 2, 1, spec.hairMain);
+        px(16, 8, 2, 2, spec.hairMain);
+
+        if (spec.style === 'twintails') {
+          px(15, 6, 2, 2, '#FFD166');
+        } else if (spec.style === 'bluebob') {
+          px(15, 7, 2, 1, '#72EFDD');
+        }
+
+        px(8, 10, 2, 3, O);
+        px(14, 10, 2, 3, O);
+        px(8, 12, 2, 1, spec.eyeColor);
+        px(14, 12, 2, 1, spec.eyeColor);
+        px(8, 10, 1, 1, W);
+        px(14, 10, 1, 1, W);
+        px(7, 12, 1, 1, BLUSH);
+        px(16, 12, 1, 1, BLUSH);
+
+        px(7, 15, 10, 1, O);
+        px(6, 16, 12, 8, O);
+        px(7, 16, 10, 5, spec.topMain);
+        px(11, 16, 2, 5, spec.topSub);
+        px(7, 21, 10, 3, spec.skirtColor);
+
+        if (spec.style === 'oversized') {
+          px(3, 17, 4, 6, O);
+          px(4, 17, 2, 5, spec.topMain);
+          px(17, 17, 4, 6, O);
+          px(18, 17, 2, 5, spec.topMain);
+        } else if (spec.style === 'beanie') {
+          px(5, 16, 2, 6, O);
+          px(6, 17, 1, 4, spec.topMain);
+          px(17, 16, 2, 6, O);
+          px(17, 17, 1, 4, spec.topMain);
+          px(7, 17, 4, 4, '#FF8FA3');
+          px(8, 18, 1, 1, O);
+        } else {
+          px(5, 16, 2, 6, O);
+          px(6, 17, 1, 4, spec.topMain);
+          px(6, 21, 1, 1, S);
+          px(17, 16, 2, 6, O);
+          px(17, 17, 1, 4, spec.topMain);
+          px(17, 21, 1, 1, S);
+        }
+
+        px(7, 24, 4, 7, O);
+        px(13, 24, 4, 7, O);
+        px(8, 24, 2, 2, S);
+        px(14, 24, 2, 2, S);
+        px(8, 26, 2, 2, spec.sockColor);
+        px(14, 26, 2, 2, spec.sockColor);
+        px(7, 28, 4, 2, spec.shoeColor);
+        px(13, 28, 4, 2, spec.shoeColor);
+        px(7, 30, 4, 1, W);
+        px(13, 30, 4, 1, W);
+
+        const fullImg = c.toDataURL('image/png');
+        const ac = document.createElement('canvas');
+        ac.width = 160;
+        ac.height = 160;
+        const actx = ac.getContext('2d');
+        actx.imageSmoothingEnabled = false;
+        actx.fillStyle = '#E6ECF5';
+        actx.fillRect(0, 0, 160, 160);
+        actx.drawImage(c, 40, 10, 160, 160, 0, 0, 160, 160);
+        const avatarImg = ac.toDataURL('image/png');
+
+        generatedPresets[spec.id] = {
+          id: spec.id,
+          name: spec.name,
+          fullImg,
+          avatarImg
+        };
+      });
+    }
+
+    // アプリ全体の初期状態
+    let appState = {
+      profile: {
+        charName: 'わんこ＆にゃんこ',
+        charStatus: '',
+        avatarImg: '',
+        roomBgImg: '',
+        currentOutfitId: 'preset_dog',
+        showPet: true,
+        petOutfitId: 'preset_cream_dog',
+        showPet2: true,
+        pet2OutfitId: 'preset_cat',
+        autoWeather: true,
+        weatherCity: '35.6895,139.6917',
+        shortcutName: 'ライフログ同期',
+        outfits: []
+      },
+      dailyStatus: {
+        date: '',
+        weather: '☀️ 晴れ 14℃',
+        sleepHours: 7,
+        sleepMins: 30,
+        steps: 8420
+      },
+      healthHistory: {},
+      schedules: [],
+      weeklySchedules: [],
+      kakeibo: [],
+      todos: [],
+      memos: []
+    };
+
+    // ----------------------------------------------------------------------------
+    // 1. IndexedDB 初期化・読み書き処理
+    // ----------------------------------------------------------------------------
+    function initDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = () => {
+          resolve(null);
+        };
+      });
+    }
+
+    function loadState() {
+      return new Promise((resolve) => {
+        if (dbInstance) {
+          try {
+            const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get(DATA_KEY);
+            req.onsuccess = () => {
+              if (req.result) {
+                mergeLoadedState(req.result);
+              } else {
+                const ls = localStorage.getItem(DATA_KEY);
+                if (ls) mergeLoadedState(JSON.parse(ls));
+              }
+              resolve();
+            };
+            req.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        } else {
+          try {
+            const ls = localStorage.getItem(DATA_KEY);
+            if (ls) mergeLoadedState(JSON.parse(ls));
+          } catch (e) {}
+          resolve();
+        }
+      });
+    }
+
+    function mergeLoadedState(saved) {
+      appState = {
+        ...appState,
+        ...saved,
+        profile: {
+          ...appState.profile,
+          ...(saved.profile || {}),
+          outfits: (saved.profile && saved.profile.outfits) ? saved.profile.outfits : []
+        },
+        dailyStatus: { ...appState.dailyStatus, ...(saved.dailyStatus || {}) },
+        healthHistory: saved.healthHistory || {},
+        schedules: saved.schedules || [],
+        weeklySchedules: saved.weeklySchedules || [],
+        kakeibo: saved.kakeibo || [],
+        todos: saved.todos || [],
+        memos: saved.memos || []
+      };
+    }
+
+    function saveState() {
+      return new Promise((resolve) => {
+        try {
+          localStorage.setItem(DATA_KEY, JSON.stringify(appState));
+        } catch (e) {}
+
+        if (dbInstance) {
+          try {
+            const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.put(appState, DATA_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        } else {
+          resolve();
+        }
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 2. ユーティリティ関数
+    // ----------------------------------------------------------------------------
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatJapaneseDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${m}月${d}日 (${days[dt.getDay()]})`;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function customConfirm(message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const msgEl = document.getElementById('confirm-message');
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.85, keepPng = false) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth || height > maxHeight) {
+              const ratio = Math.min(maxWidth / width, maxHeight / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const mime = keepPng ? 'image/png' : 'image/jpeg';
+            resolve(canvas.toDataURL(mime, quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. ナビゲーション・時計更新
+    // ----------------------------------------------------------------------------
+    function navigateTo(viewName) {
+      currentView = viewName;
+      const views = ['home', 'schedule', 'kakeibo', 'todo', 'memo', 'settings'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      const iconMenu = document.getElementById('icon-menu');
+      const iconBack = document.getElementById('icon-back');
+      if (viewName === 'home') {
+        iconMenu.classList.remove('hidden');
+        iconBack.classList.add('hidden');
+      } else {
+        iconMenu.classList.add('hidden');
+        iconBack.classList.remove('hidden');
+      }
+
+      if (viewName === 'home') renderHome();
+      if (viewName === 'schedule') renderSchedule();
+      if (viewName === 'kakeibo') renderKakeibo();
+      if (viewName === 'todo') renderTodos();
+      if (viewName === 'memo') renderMemos();
+      if (viewName === 'settings') renderSettings();
+    }
+
+    function handleLeftNavClick() {
+      if (currentView === 'home') {
+        toggleDrawer(true);
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    function toggleDrawer(open) {
+      const overlay = document.getElementById('drawer-overlay');
+      const drawer = document.getElementById('drawer-menu');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('-translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('-translate-x-full');
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const dayStr = days[now.getDay()];
+      const hours = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+
+      const topDt = document.getElementById('home-current-datetime');
+      const roomTime = document.getElementById('room-clock-time');
+      const roomDate = document.getElementById('room-clock-date');
+
+      if (topDt) topDt.textContent = `${month}/${date} ${hours}:${mins}`;
+      if (roomTime) roomTime.textContent = `${hours}:${mins}`;
+      if (roomDate) roomDate.textContent = `${month}月${date}日 (${dayStr})`;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. ホーム画面レンダリング＆ステータス編集
+    // ----------------------------------------------------------------------------
+    function getActiveCharacterData() {
+      const id = appState.profile.currentOutfitId || 'preset_dog';
+      if (generatedPresets[id]) return generatedPresets[id];
+      const custom = (appState.profile.outfits || []).find(o => o.id === id);
+      if (custom) {
+        return {
+          id: custom.id,
+          name: custom.name,
+          fullImg: custom.img,
+          avatarImg: custom.avatarImg || custom.img
+        };
+      }
+      return generatedPresets['preset_dog'];
+    }
+
+    function getOutfitDataById(id) {
+      if (generatedPresets[id]) return generatedPresets[id];
+      const custom = (appState.profile.outfits || []).find(o => o.id === id);
+      if (custom) {
+        return {
+          id: custom.id,
+          name: custom.name,
+          fullImg: custom.img,
+          avatarImg: custom.avatarImg || custom.img
+        };
+      }
+      return generatedPresets['preset_cat'];
+    }
+
+    function getSleepMoodInfo(hours, mins) {
+      const totalHours = (Number(hours) || 0) + (Number(mins) || 0) / 60;
+      if (totalHours > 0 && totalHours < 5.5) {
+        return {
+          level: 'sleepy',
+          badge: '💤うとうと',
+          status: 'ねむねむモード💤',
+          animClass: 'animate-char-sleepy',
+          comment: '少し寝不足みたい…今日は無理せずゆっくり休もうね💤'
+        };
+      } else if (totalHours >= 5.5 && totalHours < 6.5) {
+        return {
+          level: 'chill',
+          badge: '☕まったり',
+          status: 'のんびり中☕',
+          animClass: 'animate-char',
+          comment: 'まあまあ眠れたかな？温かい飲み物でも飲んで一息つこう☕'
+        };
+      } else if (totalHours >= 6.5 && totalHours <= 9.0) {
+        return {
+          level: 'energetic',
+          badge: '✨絶好調！',
+          status: '元気いっぱい✨',
+          animClass: 'animate-char-energetic',
+          comment: 'たっぷり眠れて元気いっぱい！今日もいい1日にしようね✨'
+        };
+      } else if (totalHours > 9.0) {
+        return {
+          level: 'relaxed',
+          badge: '🌸ぽかぽか',
+          status: 'ぐっすり満足🌸',
+          animClass: 'animate-char',
+          comment: 'たくさん寝てスッキリ！お出かけ日和になりそうだね🌸'
+        };
+      }
+      return {
+        level: 'normal',
+        badge: '🐾待機中',
+        status: 'なかよし待機中🐾',
+        animClass: 'animate-char',
+        comment: '今日の予定はまだ登録されていないよ。ゆっくり過ごそうね。'
+      };
+    }
+
+    function updateRoomWeatherVisuals(weatherText) {
+      const w = weatherText || '';
+      const hour = new Date().getHours();
+      const isNight = (hour >= 19 || hour < 5);
+
+      const skyEl = document.getElementById('win-sky');
+      const sunGroup = document.getElementById('win-sun-group');
+      const nightGroup = document.getElementById('win-night-group');
+      const cloudGroup = document.getElementById('win-cloud-group');
+      const rainGroup = document.getElementById('win-rain-group');
+      const snowGroup = document.getElementById('win-snow-group');
+      const teruEl = document.getElementById('room-teruteru');
+      const sunbeamEl = document.getElementById('room-sunbeam');
+
+      if (!skyEl) return;
+
+      sunGroup.classList.add('hidden');
+      nightGroup.classList.add('hidden');
+      cloudGroup.classList.add('hidden');
+      rainGroup.classList.add('hidden');
+      snowGroup.classList.add('hidden');
+      teruEl.classList.add('hidden');
+      sunbeamEl.classList.add('hidden');
+
+      if (w.includes('雨') || w.includes('☔') || w.includes('雷')) {
+        skyEl.setAttribute('fill', isNight ? '#334155' : '#7E8FA6');
+        cloudGroup.classList.remove('hidden');
+        rainGroup.classList.remove('hidden');
+        teruEl.classList.remove('hidden');
+      } else if (w.includes('雪') || w.includes('❄️')) {
+        skyEl.setAttribute('fill', isNight ? '#3B4D6B' : '#B8C6DB');
+        cloudGroup.classList.remove('hidden');
+        snowGroup.classList.remove('hidden');
+      } else if (w.includes('くもり') || w.includes('曇') || w.includes('☁')) {
+        skyEl.setAttribute('fill', isNight ? '#3B4D6B' : '#9AA8BE');
+        cloudGroup.classList.remove('hidden');
+      } else {
+        if (isNight) {
+          skyEl.setAttribute('fill', '#2B3A55');
+          nightGroup.classList.remove('hidden');
+        } else {
+          skyEl.setAttribute('fill', '#9EC5F8');
+          sunGroup.classList.remove('hidden');
+          sunbeamEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderHome() {
+      const p = appState.profile;
+      const st = appState.dailyStatus;
+      const activeChar = getActiveCharacterData();
+      const mood = getSleepMoodInfo(st.sleepHours, st.sleepMins);
+
+      document.getElementById('home-char-name').textContent = p.charName || 'わんこ＆にゃんこ';
+      document.getElementById('home-char-status').textContent = p.charStatus || mood.status;
+      document.getElementById('room-footer-name').textContent = p.charName || 'わんこ＆にゃんこ';
+
+      const avatarSrc = p.avatarImg || activeChar.avatarImg;
+      document.getElementById('header-avatar-img').src = avatarSrc;
+      const touchIcon = document.getElementById('apple-touch-icon-link');
+      const favIcon = document.getElementById('favicon-link');
+      if (touchIcon) touchIcon.href = avatarSrc;
+      if (favIcon) favIcon.href = avatarSrc;
+
+      document.getElementById('disp-weather').textContent = st.weather || '☀️ 晴れ';
+      document.getElementById('disp-sleep').textContent = `${st.sleepHours}時間${st.sleepMins}分`;
+      document.getElementById('disp-steps').textContent = `${Number(st.steps || 0).toLocaleString()}歩`;
+      document.getElementById('room-current-outfit-badge').textContent = activeChar.name;
+
+      updateRoomWeatherVisuals(st.weather);
+
+      const bgImgEl = document.getElementById('room-bg-img');
+      const bgDefEl = document.getElementById('room-bg-default');
+      if (p.roomBgImg) {
+        bgImgEl.src = p.roomBgImg;
+        bgImgEl.classList.remove('hidden');
+        bgDefEl.classList.add('hidden');
+      } else {
+        bgImgEl.classList.add('hidden');
+        bgDefEl.classList.remove('hidden');
+      }
+
+      const charWrapEl = document.getElementById('char-anim-wrapper');
+      const moodBadgeEl = document.getElementById('char-mood-badge');
+      const charImgEl = document.getElementById('room-char-img');
+      charImgEl.src = activeChar.fullImg;
+      charWrapEl.className = `relative flex flex-col items-center ${mood.animClass}`;
+      moodBadgeEl.textContent = mood.badge;
+
+      const petWrapEl = document.getElementById('pet-anim-wrapper');
+      const petImgEl = document.getElementById('room-pet-img');
+      if (p.showPet !== false) {
+        const petData = getOutfitDataById(p.petOutfitId || 'preset_cream_dog');
+        petImgEl.src = petData.fullImg;
+        petWrapEl.className = `relative flex flex-col items-center ${mood.animClass}`;
+        petWrapEl.classList.remove('hidden');
+      } else {
+        petWrapEl.classList.add('hidden');
+      }
+
+      const pet2WrapEl = document.getElementById('pet2-anim-wrapper');
+      const pet2ImgEl = document.getElementById('room-pet2-img');
+      if (p.showPet2 !== false) {
+        const pet2Data = getOutfitDataById(p.pet2OutfitId || 'preset_cat');
+        pet2ImgEl.src = pet2Data.fullImg;
+        pet2WrapEl.className = `relative flex flex-col items-center ${mood.animClass}`;
+        pet2WrapEl.classList.remove('hidden');
+      } else {
+        pet2WrapEl.classList.add('hidden');
+      }
+
+      const upcoming = getUpcomingSchedulesList(14);
+      const speechEl = document.getElementById('home-speech-text');
+      const badgeEl = document.getElementById('home-next-schedule-label');
+
+      // 今日は何の日＆今日の雑学メッセージ生成
+      const now = new Date();
+      const mdKey = `${now.getMonth() + 1}-${now.getDate()}`;
+      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+      const todayEvent = WHAT_DAY_MAP[mdKey];
+      const baseTriviaIdx = (dayOfYear + triviaCycleOffset) % DAILY_TRIVIA_LIST.length;
+
+      if (triviaCycleOffset === 0 && todayEvent) {
+        speechEl.textContent = `今日は「${todayEvent}」なんだって！${mood.badge === '✨絶好調！' ? '今日もいい1日にしようね🐾' : 'のんびり楽しもうね🐾'}`;
+      } else {
+        speechEl.textContent = `【今日の雑学】${DAILY_TRIVIA_LIST[baseTriviaIdx]}`;
+      }
+
+      // 下部の直近予定表示（そのまま維持）
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        const today = getTodayStr();
+        const isToday = next.date === today;
+        const whenText = isToday ? '今日' : formatJapaneseDate(next.date);
+        const timeText = next.time ? `${next.time}〜 ` : '';
+        badgeEl.textContent = `直近の予定：${whenText} ${timeText}${next.title}`;
+      } else {
+        badgeEl.textContent = '直近の予定：登録なし';
+      }
+    }
+
+    function cycleDailyTrivia() {
+      triviaCycleOffset += 1;
+      renderHome();
+    }
+
+    function openStatusModal() {
+      const st = appState.dailyStatus;
+      document.getElementById('modal-weather-input').value = st.weather || '';
+      document.getElementById('modal-sleep-hours').value = st.sleepHours ?? 7;
+      document.getElementById('modal-sleep-mins').value = st.sleepMins ?? 30;
+      document.getElementById('modal-steps-input').value = st.steps ?? 0;
+
+      const citySel = document.getElementById('weather-city-select');
+      const autoChk = document.getElementById('auto-weather-boot-chk');
+      const scNameInput = document.getElementById('shortcut-name-input');
+      if (citySel && appState.profile.weatherCity) citySel.value = appState.profile.weatherCity;
+      if (autoChk) autoChk.checked = appState.profile.autoWeather !== false;
+      if (scNameInput) scNameInput.value = appState.profile.shortcutName || 'ライフログ同期';
+
+      document.getElementById('status-modal').classList.remove('hidden');
+    }
+
+    async function saveShortcutNamePref() {
+      const scNameInput = document.getElementById('shortcut-name-input');
+      if (scNameInput) {
+        appState.profile.shortcutName = scNameInput.value.trim() || 'ライフログ同期';
+        await saveState();
+      }
+    }
+
+    async function runHealthShortcut() {
+      await saveShortcutNamePref();
+      const name = appState.profile.shortcutName || 'ライフログ同期';
+      showToast(`ショートカット「${name}」を実行します...`);
+      window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+    }
+
+    async function saveWeatherCityPref() {
+      const citySel = document.getElementById('weather-city-select');
+      const autoChk = document.getElementById('auto-weather-boot-chk');
+      if (citySel) appState.profile.weatherCity = citySel.value;
+      if (autoChk) appState.profile.autoWeather = autoChk.checked;
+      await saveState();
+    }
+
+    function closeStatusModal() {
+      document.getElementById('status-modal').classList.add('hidden');
+    }
+
+    function selectWeatherIcon(prefix) {
+      const input = document.getElementById('modal-weather-input');
+      const current = input.value;
+      const tempMatch = current.match(/(-?\d+℃)/);
+      input.value = tempMatch ? `${prefix} ${tempMatch[1]}` : `${prefix} 15℃`;
+    }
+
+    function toggleShortcutHelp() {
+      document.getElementById('shortcut-help-box').classList.toggle('hidden');
+    }
+
+    async function fetchWeatherOpenMeteo(silent = false) {
+      const sel = document.getElementById('weather-city-select');
+      const coordsStr = (sel && sel.value) ? sel.value : (appState.profile.weatherCity || '35.6895,139.6917');
+      const [lat, lon] = coordsStr.split(',');
+      if (!silent) showToast('天気を取得中...');
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        if (data && data.current_weather) {
+          const code = data.current_weather.weathercode;
+          const temp = Math.round(data.current_weather.temperature);
+          let label = '☀️ 晴れ';
+          if (code === 0 || code === 1) label = '☀️ 晴れ';
+          else if (code === 2 || code === 3) label = '☁️ くもり';
+          else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) label = '☔ 雨';
+          else if ((code >= 71 && code <= 77) || code === 85 || code === 86) label = '❄️ 雪';
+          const formatted = `${label} ${temp}℃`;
+
+          const modalInput = document.getElementById('modal-weather-input');
+          if (modalInput) modalInput.value = formatted;
+
+          if (silent) {
+            appState.dailyStatus.weather = formatted;
+            await saveState();
+            if (currentView === 'home') renderHome();
+          } else {
+            showToast(`取得しました: ${formatted}`);
+          }
+        }
+      } catch (e) {
+        if (!silent) showToast('天気の取得に失敗しました');
+      }
+    }
+
+    function parsePastedHealthText() {
+      const raw = document.getElementById('shortcut-paste-input').value.trim();
+      if (!raw) {
+        showToast('貼り付け欄が空です');
+        return;
+      }
+      const stepsMatch = raw.match(/歩数[:：]?\s*(\d+)/);
+      if (stepsMatch) {
+        document.getElementById('modal-steps-input').value = stepsMatch[1];
+      }
+      const sleepHourMinMatch = raw.match(/睡眠[:：]?\s*(\d+)\s*時間\s*(\d+)?/);
+      const sleepFloatMatch = raw.match(/睡眠[:：]?\s*(\d+(?:\.\d+)?)/);
+      if (sleepHourMinMatch) {
+        document.getElementById('modal-sleep-hours').value = Number(sleepHourMinMatch[1]);
+        document.getElementById('modal-sleep-mins').value = Number(sleepHourMinMatch[2] || 0);
+      } else if (sleepFloatMatch) {
+        const val = parseFloat(sleepFloatMatch[1]);
+        const h = Math.floor(val);
+        const m = Math.round((val - h) * 60);
+        document.getElementById('modal-sleep-hours').value = h;
+        document.getElementById('modal-sleep-mins').value = m;
+      }
+      const weatherMatch = raw.match(/天気[:：]?\s*([^\n\r]+)/);
+      if (weatherMatch) {
+        document.getElementById('modal-weather-input').value = weatherMatch[1].trim();
+      }
+      showToast('数値を入力欄に反映しました！');
+    }
+
+    async function applyUrlParametersIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const stepsParam = params.get('steps');
+      const sleepParam = params.get('sleep');
+      const weatherParam = params.get('weather');
+      if (!stepsParam && !sleepParam && !weatherParam) return;
+
+      const today = getTodayStr();
+      appState.dailyStatus.date = today;
+      if (stepsParam && !isNaN(Number(stepsParam))) {
+        appState.dailyStatus.steps = Math.round(Number(stepsParam));
+      }
+      if (sleepParam) {
+        const val = parseFloat(sleepParam);
+        if (!isNaN(val)) {
+          const totalHours = val > 24 ? (val / 60) : val;
+          const h = Math.floor(totalHours);
+          const m = Math.round((totalHours - h) * 60);
+          appState.dailyStatus.sleepHours = h;
+          appState.dailyStatus.sleepMins = m;
+        }
+      }
+      if (weatherParam) {
+        appState.dailyStatus.weather = weatherParam;
+      }
+      if (!appState.healthHistory) appState.healthHistory = {};
+      appState.healthHistory[today] = {
+        sleepHours: appState.dailyStatus.sleepHours,
+        sleepMins: appState.dailyStatus.sleepMins,
+        steps: appState.dailyStatus.steps
+      };
+      await saveState();
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+      showToast('ショートカットからデータを読み込みました！');
+    }
+
+    async function saveStatusModal() {
+      const today = getTodayStr();
+      const sleepHours = Number(document.getElementById('modal-sleep-hours').value) || 0;
+      const sleepMins = Number(document.getElementById('modal-sleep-mins').value) || 0;
+      const steps = Number(document.getElementById('modal-steps-input').value) || 0;
+
+      appState.dailyStatus = {
+        date: today,
+        weather: document.getElementById('modal-weather-input').value.trim() || '☀️ 晴れ',
+        sleepHours,
+        sleepMins,
+        steps
+      };
+      if (!appState.healthHistory) appState.healthHistory = {};
+      appState.healthHistory[today] = { sleepHours, sleepMins, steps };
+
+      await saveState();
+      closeStatusModal();
+      renderHome();
+      showToast('今日のステータスを更新しました');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4-B. 1週間の睡眠・歩数グラフモーダル
+    // ----------------------------------------------------------------------------
+    function openHealthGraphModal() {
+      renderHealthGraph();
+      document.getElementById('health-graph-modal').classList.remove('hidden');
+    }
+
+    function closeHealthGraphModal() {
+      document.getElementById('health-graph-modal').classList.add('hidden');
+    }
+
+    function renderHealthGraph() {
+      const today = getTodayStr();
+      if (!appState.healthHistory) appState.healthHistory = {};
+      appState.healthHistory[today] = {
+        sleepHours: Number(appState.dailyStatus.sleepHours) || 0,
+        sleepMins: Number(appState.dailyStatus.sleepMins) || 0,
+        steps: Number(appState.dailyStatus.steps) || 0
+      };
+
+      const daysLabel = ['日', '月', '火', '水', '木', '金', '土'];
+      const daysData = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const dateStr = `${y}-${m}-${day}`;
+        const rec = appState.healthHistory[dateStr] || null;
+        const sleepVal = rec ? (rec.sleepHours + (rec.sleepMins || 0) / 60) : 0;
+        const stepsVal = rec ? (rec.steps || 0) : 0;
+        daysData.push({
+          dateStr,
+          label: `${Number(day)}(${daysLabel[d.getDay()]})`,
+          isToday: i === 0,
+          sleepVal,
+          stepsVal,
+          hasData: Boolean(rec)
+        });
+      }
+
+      const validSleep = daysData.filter(d => d.hasData && d.sleepVal > 0);
+      const avgSleep = validSleep.length ? (validSleep.reduce((s, d) => s + d.sleepVal, 0) / validSleep.length) : 0;
+      const avgH = Math.floor(avgSleep);
+      const avgM = Math.round((avgSleep - avgH) * 60);
+      document.getElementById('graph-sleep-avg').textContent = `平均 ${avgH}時間${avgM}分`;
+
+      const maxSleep = Math.max(10, ...daysData.map(d => d.sleepVal));
+      document.getElementById('graph-sleep-bars').innerHTML = daysData.map(d => {
+        const pct = d.sleepVal > 0 ? Math.max(8, Math.min(100, Math.round((d.sleepVal / maxSleep) * 100))) : 2;
+        const barColor = d.sleepVal >= 6.5 ? 'bg-indigo-400' : (d.sleepVal > 0 ? 'bg-amber-400' : 'bg-room-sub');
+        const valText = d.sleepVal > 0 ? `${d.sleepVal.toFixed(1)}h` : '-';
+        return `
+          <div class="flex flex-col items-center justify-end h-full pb-1">
+            <span class="text-[8px] font-bold text-room-text mb-0.5">${valText}</span>
+            <div class="w-4 ${barColor} border border-room-border transition-all" style="height: ${pct * 0.56}px;"></div>
+            <span class="text-[8px] mt-1 ${d.isToday ? 'font-bold text-room-accentDark underline' : 'text-room-muted'}">${d.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      const validSteps = daysData.filter(d => d.hasData && d.stepsVal > 0);
+      const avgSteps = validSteps.length ? Math.round(validSteps.reduce((s, d) => s + d.stepsVal, 0) / validSteps.length) : 0;
+      document.getElementById('graph-steps-avg').textContent = `平均 ${avgSteps.toLocaleString()}歩`;
+
+      const maxSteps = Math.max(10000, ...daysData.map(d => d.stepsVal));
+      document.getElementById('graph-steps-bars').innerHTML = daysData.map(d => {
+        const pct = d.stepsVal > 0 ? Math.max(8, Math.min(100, Math.round((d.stepsVal / maxSteps) * 100))) : 2;
+        const barColor = d.stepsVal >= 8000 ? 'bg-emerald-400' : (d.stepsVal > 0 ? 'bg-sky-400' : 'bg-room-sub');
+        const valText = d.stepsVal > 0 ? (d.stepsVal >= 1000 ? `${(d.stepsVal / 1000).toFixed(1)}k` : `${d.stepsVal}`) : '-';
+        return `
+          <div class="flex flex-col items-center justify-end h-full pb-1">
+            <span class="text-[8px] font-bold text-room-text mb-0.5">${valText}</span>
+            <div class="w-4 ${barColor} border border-room-border transition-all" style="height: ${pct * 0.56}px;"></div>
+            <span class="text-[8px] mt-1 ${d.isToday ? 'font-bold text-room-accentDark underline' : 'text-room-muted'}">${d.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. 予定管理（月間カレンダー＋毎週くりかえし予定）
+    // ----------------------------------------------------------------------------
+    function getSchedulesForDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      const singles = (appState.schedules || [])
+        .filter(s => s.date === dateStr)
+        .map(s => ({ ...s, isWeekly: false }));
+      const weeklies = (appState.weeklySchedules || [])
+        .filter(w => Array.isArray(w.days) && w.days.includes(dow))
+        .map(w => ({ id: w.id, date: dateStr, time: w.time, title: w.title, isWeekly: true, days: w.days }));
+      return [...weeklies, ...singles].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+    }
+
+    function getUpcomingSchedulesList(daysAhead = 14) {
+      const result = [];
+      for (let i = 0; i < daysAhead; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const items = getSchedulesForDate(dateStr);
+        items.forEach(item => result.push(item));
+      }
+      return result;
+    }
+
+    function changeScheduleMonth(delta) {
+      const [y, m] = currentScheduleYearMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      currentScheduleYearMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      renderSchedule();
+    }
+
+    function selectScheduleDate(dateStr) {
+      selectedScheduleDate = dateStr;
+      renderSchedule();
+    }
+
+    function openScheduleModal(mode = 'single') {
+      scheduleModalMode = mode;
+      selectedWeeklyDays = [];
+      document.getElementById('sched-date').value = selectedScheduleDate || getTodayStr();
+      document.getElementById('sched-time').value = '';
+      document.getElementById('sched-title').value = '';
+      document.querySelectorAll('.weekly-day-btn').forEach(btn => {
+        btn.classList.remove('bg-room-accent', 'text-white', 'font-bold');
+        btn.classList.add('bg-room-bg');
+      });
+      switchScheduleModalMode(mode);
+      document.getElementById('schedule-modal').classList.remove('hidden');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('schedule-modal').classList.add('hidden');
+    }
+
+    function switchScheduleModalMode(mode) {
+      scheduleModalMode = mode;
+      const isSingle = mode === 'single';
+      document.getElementById('sched-form-single').classList.toggle('hidden', !isSingle);
+      document.getElementById('sched-form-weekly').classList.toggle('hidden', isSingle);
+      document.getElementById('sched-mode-single-btn').className = isSingle
+        ? 'py-1.5 pixel-btn bg-room-accent text-white text-xs font-bold'
+        : 'py-1.5 pixel-btn bg-room-bg text-room-text text-xs';
+      document.getElementById('sched-mode-weekly-btn').className = !isSingle
+        ? 'py-1.5 pixel-btn bg-room-accent text-white text-xs font-bold'
+        : 'py-1.5 pixel-btn bg-room-bg text-room-text text-xs';
+    }
+
+    function toggleWeeklyDayBtn(dayIdx) {
+      const idx = selectedWeeklyDays.indexOf(dayIdx);
+      if (idx >= 0) {
+        selectedWeeklyDays.splice(idx, 1);
+      } else {
+        selectedWeeklyDays.push(dayIdx);
+      }
+      document.querySelectorAll('.weekly-day-btn').forEach(btn => {
+        const d = Number(btn.getAttribute('data-day'));
+        const active = selectedWeeklyDays.includes(d);
+        btn.classList.toggle('bg-room-accent', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-room-bg', !active);
+      });
+    }
+
+    async function saveScheduleFromModal() {
+      const time = document.getElementById('sched-time').value;
+      const title = document.getElementById('sched-title').value.trim();
+      if (!title) {
+        showToast('予定タイトルを入力してください');
+        return;
+      }
+
+      if (scheduleModalMode === 'single') {
+        const date = document.getElementById('sched-date').value;
+        if (!date) {
+          showToast('日付を選択してください');
+          return;
+        }
+        appState.schedules.push({ id: 'sch_' + Date.now(), date, time, title });
+        selectedScheduleDate = date;
+        currentScheduleYearMonth = date.slice(0, 7);
+      } else {
+        if (selectedWeeklyDays.length === 0) {
+          showToast('くりかえす曜日を1つ以上選んでください');
+          return;
+        }
+        if (!appState.weeklySchedules) appState.weeklySchedules = [];
+        appState.weeklySchedules.push({
+          id: 'wsch_' + Date.now(),
+          days: [...selectedWeeklyDays].sort(),
+          time,
+          title
+        });
+      }
+
+      await saveState();
+      closeScheduleModal();
+      renderSchedule();
+      showToast('予定を登録しました');
+    }
+
+    async function deleteSchedule(id, isWeekly = false) {
+      if (isWeekly) {
+        const ok = await customConfirm('この毎週の固定予定をすべての曜日から削除しますか？');
+        if (!ok) return;
+        appState.weeklySchedules = (appState.weeklySchedules || []).filter(w => w.id !== id);
+      } else {
+        appState.schedules = appState.schedules.filter(s => s.id !== id);
+      }
+      await saveState();
+      renderSchedule();
+      showToast('予定を削除しました');
+    }
+
+    function renderSchedule() {
+      const [y, m] = currentScheduleYearMonth.split('-').map(Number);
+      document.getElementById('sched-month-label').textContent = `${y}年${m}月`;
+
+      const today = getTodayStr();
+      if (!selectedScheduleDate) selectedScheduleDate = today;
+
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const gridEl = document.getElementById('schedule-calendar-grid');
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDow; i++) {
+        cellsHtml += `<div class="h-8"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayItems = getSchedulesForDate(dateStr);
+        const hasSingle = dayItems.some(it => !it.isWeekly);
+        const hasWeekly = dayItems.some(it => it.isWeekly);
+        const isSelected = dateStr === selectedScheduleDate;
+        const isToday = dateStr === today;
+
+        cellsHtml += `
+          <button onclick="selectScheduleDate('${dateStr}')" class="h-8 flex flex-col items-center justify-center border ${isSelected ? 'bg-room-accent text-white border-room-accentDark font-bold' : (isToday ? 'bg-room-softBlue/60 border-room-accent text-room-text font-bold' : 'bg-room-bg/70 border-room-border/60 text-room-text')} text-[11px]">
+            <span class="leading-none">${d}</span>
+            <div class="flex gap-0.5 mt-0.5 h-1.5">
+              ${hasSingle ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-rose-400'}"></span>` : ''}
+              ${hasWeekly ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-sky-500'}"></span>` : ''}
+            </div>
+          </button>
+        `;
+      }
+      gridEl.innerHTML = cellsHtml;
+
+      const isSelToday = selectedScheduleDate === today;
+      document.getElementById('sched-selected-date-title').textContent = `▶ ${isSelToday ? '今日 ' : ''}${formatJapaneseDate(selectedScheduleDate)} の予定`;
+
+      const items = getSchedulesForDate(selectedScheduleDate);
+      const listEl = document.getElementById('schedule-list');
+      const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-4 text-xs text-room-muted">この日の予定はありません</div>`;
+      } else {
+        listEl.innerHTML = items.map(item => {
+          const badge = item.isWeekly
+            ? `<span class="text-[9px] bg-sky-100 text-sky-800 border border-sky-300 px-1.5 py-0.5">🔁 毎週(${item.days.map(idx => dowNames[idx]).join('・')})</span>`
+            : `<span class="text-[9px] bg-room-card text-room-muted border border-room-border px-1.5 py-0.5">📌 予定</span>`;
+          return `
+            <div class="flex items-center justify-between p-2 bg-room-bg border border-room-border">
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-1.5">
+                  ${badge}
+                  ${item.time ? `<span class="text-[10px] font-bold text-room-accentDark">${item.time}〜</span>` : ''}
+                </div>
+                <div class="text-xs font-bold text-room-text mt-0.5 truncate">${escapeHTML(item.title)}</div>
+              </div>
+              <button onclick="deleteSchedule('${item.id}', ${item.isWeekly})" class="p-1 text-room-muted hover:text-rose-500 text-xs shrink-0">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. 家計簿（支出ヒートマップカレンダー＆カテゴリ別バー）
+    // ----------------------------------------------------------------------------
+    function changeKakeiboMonth(delta) {
+      const [y, m] = currentKakeiboYearMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      currentKakeiboYearMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      selectedKakeiboDate = `${currentKakeiboYearMonth}-01`;
+      renderKakeibo();
+    }
+
+    function switchKakeiboTab(tab) {
+      currentKakeiboTab = tab;
+      ['cal', 'cat', 'list'].forEach(t => {
+        const active = t === tab;
+        document.getElementById(`kakeibo-panel-${t}`).classList.toggle('hidden', !active);
+        document.getElementById(`kb-tab-${t}`).className = active
+          ? 'py-1 pixel-btn bg-room-accent text-white text-[10px] font-bold'
+          : 'py-1 pixel-btn bg-room-bg text-room-text text-[10px]';
+      });
+    }
+
+    function selectKakeiboDate(dateStr) {
+      selectedKakeiboDate = dateStr;
+      renderKakeibo();
+    }
+
+    function openKakeiboModal() {
+      document.getElementById('kb-date').value = selectedKakeiboDate || getTodayStr();
+      document.getElementById('kb-amount').value = '';
+      document.getElementById('kb-memo').value = '';
+      document.getElementById('kakeibo-modal').classList.remove('hidden');
+    }
+
+    function closeKakeiboModal() {
+      document.getElementById('kakeibo-modal').classList.add('hidden');
+    }
+
+    async function recordNoMoneyDay() {
+      const date = document.getElementById('kb-date').value || getTodayStr();
+      appState.kakeibo.push({
+        id: 'kb_' + Date.now(),
+        date,
+        category: 'ノーマネーデー',
+        amount: 0,
+        memo: '🍀 支出0円の日'
+      });
+      selectedKakeiboDate = date;
+      currentKakeiboYearMonth = date.slice(0, 7);
+      await saveState();
+      closeKakeiboModal();
+      renderKakeibo();
+      showToast('ノーマネーデー（0円）を記録しました！');
+    }
+
+    async function addKakeibo() {
+      const date = document.getElementById('kb-date').value;
+      const category = document.getElementById('kb-category').value;
+      const amount = parseInt(document.getElementById('kb-amount').value, 10);
+      const memo = document.getElementById('kb-memo').value.trim();
+
+      if (!date || isNaN(amount) || amount < 0) {
+        showToast('日付と正しい金額を入力してください');
+        return;
+      }
+
+      appState.kakeibo.push({
+        id: 'kb_' + Date.now(),
+        date,
+        category,
+        amount,
+        memo: memo || (amount === 0 ? '🍀 支出0円の日' : category)
+      });
+
+      selectedKakeiboDate = date;
+      currentKakeiboYearMonth = date.slice(0, 7);
+      await saveState();
+      closeKakeiboModal();
+      renderKakeibo();
+      showToast('家計簿に記録しました');
+    }
+
+    async function deleteKakeibo(id) {
+      appState.kakeibo = appState.kakeibo.filter(k => k.id !== id);
+      await saveState();
+      renderKakeibo();
+      showToast('記録を削除しました');
+    }
+
+    function renderKakeibo() {
+      const [y, m] = currentKakeiboYearMonth.split('-').map(Number);
+      document.getElementById('kakeibo-month-label').textContent = `${y}年${m}月`;
+
+      const monthItems = appState.kakeibo
+        .filter(item => item.date.startsWith(currentKakeiboYearMonth))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const total = monthItems.reduce((sum, item) => sum + item.amount, 0);
+      document.getElementById('kakeibo-total-amount').textContent = `¥${total.toLocaleString()}`;
+
+      const daySumMap = {};
+      const dayHasZeroRecord = {};
+      monthItems.forEach(item => {
+        daySumMap[item.date] = (daySumMap[item.date] || 0) + item.amount;
+        if (item.amount === 0) dayHasZeroRecord[item.date] = true;
+      });
+
+      const spentDays = Object.values(daySumMap).filter(v => v > 0).length;
+      const avgPerSpentDay = spentDays > 0 ? Math.round(total / spentDays) : 0;
+      document.getElementById('kakeibo-stats-days').textContent = `支出があった日 ${spentDays}日`;
+      document.getElementById('kakeibo-stats-avg').textContent = `1日平均 ¥${avgPerSpentDay.toLocaleString()}`;
+
+      if (!selectedKakeiboDate || !selectedKakeiboDate.startsWith(currentKakeiboYearMonth)) {
+        const today = getTodayStr();
+        selectedKakeiboDate = today.startsWith(currentKakeiboYearMonth) ? today : `${currentKakeiboYearMonth}-01`;
+      }
+
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const maxDaySpend = Math.max(3000, ...Object.values(daySumMap));
+      const calGrid = document.getElementById('kakeibo-calendar-grid');
+
+      let calHtml = '';
+      for (let i = 0; i < firstDow; i++) {
+        calHtml += `<div class="h-10"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sum = daySumMap[dateStr] || 0;
+        const isNoMoney = (sum === 0 && dayHasZeroRecord[dateStr]);
+        const isSelected = dateStr === selectedKakeiboDate;
+
+        let heatBg = 'bg-room-bg/60';
+        if (sum > 0) {
+          const ratio = sum / maxDaySpend;
+          if (ratio >= 0.7) heatBg = 'bg-[#C49A94] text-white';
+          else if (ratio >= 0.35) heatBg = 'bg-[#DEC2BD]';
+          else heatBg = 'bg-[#EFE0DD]';
+        }
+
+        const amountLabel = sum > 0 ? `¥${sum.toLocaleString()}` : '-';
+        calHtml += `
+          <button onclick="selectKakeiboDate('${dateStr}')" class="h-10 px-0.5 flex flex-col items-center justify-center border ${isSelected ? 'border-2 border-room-accentDark' : 'border-room-border/60'} ${heatBg} overflow-hidden">
+            <span class="text-[10px] font-bold leading-none">${d}</span>
+            <span class="text-[7px] leading-tight mt-0.5 truncate w-full text-center">${amountLabel}</span>
+            <span class="h-1.5 flex items-center justify-center">
+              ${isNoMoney ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }
+      calGrid.innerHTML = calHtml;
+
+      const selItems = monthItems.filter(it => it.date === selectedKakeiboDate);
+      const selSum = selItems.reduce((s, it) => s + it.amount, 0);
+      document.getElementById('kb-day-detail-title').textContent = `${formatJapaneseDate(selectedKakeiboDate)} の内訳`;
+      document.getElementById('kb-day-detail-sum').textContent = `¥${selSum.toLocaleString()}`;
+      const dayDetailEl = document.getElementById('kb-day-detail-list');
+      if (selItems.length === 0) {
+        dayDetailEl.innerHTML = `<div class="text-[10px] text-room-muted">この日の記録はありません</div>`;
+      } else {
+        dayDetailEl.innerHTML = selItems.map(it => `
+          <div class="flex items-center justify-between bg-white px-2 py-1 border border-room-border/70">
+            <span class="truncate pr-2 text-[10px]">[${escapeHTML(it.category)}] ${escapeHTML(it.memo)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-bold text-[10px]">¥${it.amount.toLocaleString()}</span>
+              <button onclick="deleteKakeibo('${it.id}')" class="text-room-muted hover:text-rose-500 text-[10px]">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const catMap = {};
+      monthItems.filter(it => it.amount > 0).forEach(item => {
+        if (!catMap[item.category]) catMap[item.category] = { sum: 0, count: 0 };
+        catMap[item.category].sum += item.amount;
+        catMap[item.category].count += 1;
+      });
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1].sum - a[1].sum);
+      const catBarsEl = document.getElementById('kakeibo-category-bars');
+      if (catEntries.length === 0) {
+        catBarsEl.innerHTML = `<div class="text-center py-4 text-xs text-room-muted">この月の支出はまだありません</div>`;
+      } else {
+        catBarsEl.innerHTML = catEntries.map(([cat, info]) => {
+          const pct = total > 0 ? Math.round((info.sum / total) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between text-xs">
+                <div>
+                  <span class="font-bold text-room-text">${escapeHTML(cat)}</span>
+                  <span class="text-[10px] text-room-muted ml-1">${info.count}件</span>
+                </div>
+                <span class="font-bold text-room-text">¥${info.sum.toLocaleString()}</span>
+              </div>
+              <div class="w-full h-2 bg-room-sub border border-room-border overflow-hidden">
+                <div class="h-full bg-[#B5838D]" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const listEl = document.getElementById('kakeibo-list');
+      if (monthItems.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-4 text-xs text-room-muted">履歴がありません</div>`;
+      } else {
+        listEl.innerHTML = monthItems.map(item => `
+          <div class="flex items-center justify-between p-2 bg-room-bg border border-room-border">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] text-room-muted">${formatJapaneseDate(item.date)}</span>
+                <span class="text-[10px] bg-room-card px-1.5 py-0.5 border border-room-border text-room-accentDark">${escapeHTML(item.category)}</span>
+              </div>
+              <div class="text-xs text-room-text mt-0.5 truncate">${escapeHTML(item.memo)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold text-room-text">¥${item.amount.toLocaleString()}</span>
+              <button onclick="deleteKakeibo('${item.id}')" class="p-1 text-room-muted hover:text-rose-500 text-xs">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. ToDoリスト
+    // ----------------------------------------------------------------------------
+    function cleanupExpiredTodos() {
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const beforeCount = appState.todos.length;
+      appState.todos = appState.todos.filter(t => {
+        if (!t.completed || !t.completedAt) return true;
+        return (now - t.completedAt) < THIRTY_DAYS_MS;
+      });
+      return appState.todos.length !== beforeCount;
+    }
+
+    async function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appState.todos.unshift({
+        id: 'td_' + Date.now(),
+        text,
+        completed: false,
+        createdAt: Date.now(),
+        completedAt: null
+      });
+
+      input.value = '';
+      await saveState();
+      renderTodos();
+      showToast('リストに追加しました');
+    }
+
+    async function toggleTodo(id) {
+      const item = appState.todos.find(t => t.id === id);
+      if (!item) return;
+      item.completed = !item.completed;
+      item.completedAt = item.completed ? Date.now() : null;
+      await saveState();
+      renderTodos();
+      if (item.completed) showToast('達成済みに移動しました！');
+    }
+
+    async function deleteTodo(id) {
+      appState.todos = appState.todos.filter(t => t.id !== id);
+      await saveState();
+      renderTodos();
+    }
+
+    async function clearCompletedTodos() {
+      const completedCount = appState.todos.filter(t => t.completed).length;
+      if (completedCount === 0) return;
+      const ok = await customConfirm('達成済みの項目をすべて削除しますか？');
+      if (!ok) return;
+      appState.todos = appState.todos.filter(t => !t.completed);
+      await saveState();
+      renderTodos();
+      showToast('達成済みリストを空にしました');
+    }
+
+    function renderTodos() {
+      const active = appState.todos.filter(t => !t.completed);
+      const completed = appState.todos.filter(t => t.completed);
+
+      document.getElementById('todo-active-count').textContent = `${active.length}件`;
+
+      const activeEl = document.getElementById('todo-active-list');
+      if (active.length === 0) {
+        activeEl.innerHTML = `<div class="text-center py-4 text-xs text-room-muted">やることはすべて完了しています ✨</div>`;
+      } else {
+        activeEl.innerHTML = active.map(t => `
+          <div class="flex items-center justify-between p-2.5 bg-room-bg border border-room-border">
+            <button onclick="toggleTodo('${t.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+              <span class="w-5 h-5 border-2 border-room-accent bg-white shrink-0 flex items-center justify-center"></span>
+              <span class="text-xs text-room-text truncate">${escapeHTML(t.text)}</span>
+            </button>
+            <button onclick="deleteTodo('${t.id}')" class="p-1 text-room-muted hover:text-rose-500 text-xs ml-2">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const compEl = document.getElementById('todo-completed-list');
+      if (completed.length === 0) {
+        compEl.innerHTML = `<div class="text-center py-3 text-[11px] text-room-muted">達成済みの項目はありません</div>`;
+      } else {
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        compEl.innerHTML = completed.map(t => {
+          const remainDays = t.completedAt ? Math.max(1, Math.ceil((THIRTY_DAYS_MS - (now - t.completedAt)) / (24 * 60 * 60 * 1000))) : 30;
+          return `
+            <div class="flex items-center justify-between p-2.5 bg-room-bg/50 border border-room-border/70 opacity-75">
+              <button onclick="toggleTodo('${t.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+                <span class="w-5 h-5 bg-room-accent text-white shrink-0 flex items-center justify-center text-xs">✓</span>
+                <span class="text-xs text-room-muted line-through truncate">${escapeHTML(t.text)}</span>
+              </button>
+              <div class="flex items-center gap-2 shrink-0 ml-2">
+                <span class="text-[10px] text-room-muted">あと${remainDays}日</span>
+                <button onclick="deleteTodo('${t.id}')" class="p-1 text-room-muted hover:text-rose-500 text-xs">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7-B. メモ帳機能
+    // ----------------------------------------------------------------------------
+    function setMemoFilterTag(tag) {
+      currentMemoFilterTag = tag;
+      document.querySelectorAll('.memo-filter-btn').forEach(btn => {
+        const active = btn.textContent.trim() === tag;
+        btn.className = active
+          ? 'memo-filter-btn px-2 py-0.5 pixel-btn bg-room-accent text-white font-bold shrink-0'
+          : 'memo-filter-btn px-2 py-0.5 pixel-btn bg-room-bg text-room-text shrink-0';
+      });
+      renderMemos();
+    }
+
+    function openMemoModal(editId = '') {
+      const titleEl = document.getElementById('memo-modal-title');
+      document.getElementById('memo-edit-id').value = editId;
+      if (editId) {
+        const target = (appState.memos || []).find(m => m.id === editId);
+        if (target) {
+          titleEl.textContent = '📝 メモを編集';
+          document.getElementById('memo-input-title').value = target.title || '';
+          document.getElementById('memo-input-tag').value = target.tag || '日常';
+          document.getElementById('memo-input-content').value = target.content || '';
+          document.getElementById('memo-input-pinned').checked = Boolean(target.pinned);
+        }
+      } else {
+        titleEl.textContent = '📝 メモを書く';
+        document.getElementById('memo-input-title').value = '';
+        document.getElementById('memo-input-tag').value = '日常';
+        document.getElementById('memo-input-content').value = '';
+        document.getElementById('memo-input-pinned').checked = false;
+      }
+      document.getElementById('memo-modal').classList.remove('hidden');
+    }
+
+    function closeMemoModal() {
+      document.getElementById('memo-modal').classList.add('hidden');
+    }
+
+    async function saveMemo() {
+      const editId = document.getElementById('memo-edit-id').value;
+      const title = document.getElementById('memo-input-title').value.trim();
+      const tag = document.getElementById('memo-input-tag').value;
+      const content = document.getElementById('memo-input-content').value.trim();
+      const pinned = document.getElementById('memo-input-pinned').checked;
+
+      if (!title && !content) {
+        showToast('タイトルまたは本文を入力してください');
+        return;
+      }
+
+      if (!appState.memos) appState.memos = [];
+      if (editId) {
+        const idx = appState.memos.findIndex(m => m.id === editId);
+        if (idx >= 0) {
+          appState.memos[idx] = {
+            ...appState.memos[idx],
+            title: title || content.slice(0, 16),
+            tag,
+            content,
+            pinned,
+            updatedAt: Date.now()
+          };
+        }
+      } else {
+        appState.memos.unshift({
+          id: 'memo_' + Date.now(),
+          title: title || content.slice(0, 16),
+          tag,
+          content,
+          pinned,
+          updatedAt: Date.now()
+        });
+      }
+
+      await saveState();
+      closeMemoModal();
+      renderMemos();
+      showToast('メモを保存しました');
+    }
+
+    async function deleteMemo(id) {
+      appState.memos = (appState.memos || []).filter(m => m.id !== id);
+      await saveState();
+      renderMemos();
+      showToast('メモを削除しました');
+    }
+
+    function renderMemos() {
+      const query = (document.getElementById('memo-search-input')?.value || '').trim().toLowerCase();
+      let list = [...(appState.memos || [])];
+
+      if (currentMemoFilterTag !== 'すべて') {
+        list = list.filter(m => m.tag === currentMemoFilterTag);
+      }
+      if (query) {
+        list = list.filter(m =>
+          (m.title && m.title.toLowerCase().includes(query)) ||
+          (m.content && m.content.toLowerCase().includes(query))
+        );
+      }
+
+      list.sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      document.getElementById('memo-count').textContent = `${list.length}件`;
+      const listEl = document.getElementById('memo-list');
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-room-muted">メモはまだありません</div>`;
+      } else {
+        listEl.innerHTML = list.map(m => {
+          const d = new Date(m.updatedAt || Date.now());
+          const dateLabel = `${d.getMonth() + 1}/${d.getDate()}`;
+          return `
+            <div class="p-2 bg-room-bg border border-room-border flex items-start justify-between gap-2">
+              <div onclick="openMemoModal('${m.id}')" class="flex-1 min-w-0 cursor-pointer">
+                <div class="flex items-center gap-1.5">
+                  ${m.pinned ? '<span class="text-[10px]">📌</span>' : ''}
+                  <span class="text-[9px] bg-room-card border border-room-border px-1.5 py-0.5 text-room-accentDark">${escapeHTML(m.tag || '日常')}</span>
+                  <span class="text-xs font-bold text-room-text truncate">${escapeHTML(m.title)}</span>
+                  <span class="text-[9px] text-room-muted ml-auto shrink-0">${dateLabel}</span>
+                </div>
+                <p class="text-[11px] text-room-muted mt-1 line-clamp-2 whitespace-pre-wrap">${escapeHTML(m.content)}</p>
+              </div>
+              <button onclick="deleteMemo('${m.id}')" class="p-1 text-room-muted hover:text-rose-500 text-xs shrink-0">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. キャラ切り抜き＆エッジフラッドフィル背景透過ツール
+    // ----------------------------------------------------------------------------
+    let cropSourceImg = null;
+    let cropRect = { x: 0.05, y: 0.1, w: 0.25, h: 0.8 };
+    let isDraggingCrop = false;
+    let dragOffset = { x: 0, y: 0 };
+
+    function openCropperModal(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          cropSourceImg = img;
+          const aspect = img.width / img.height;
+          if (aspect > 1.8) {
+            cropRect = { x: 0.04, y: 0.12, w: 0.16, h: 0.78 };
+          } else {
+            cropRect = { x: 0.15, y: 0.1, w: 0.7, h: 0.8 };
+          }
+          syncSlidersToCropRect();
+          document.getElementById('crop-outfit-name').value = '';
+          document.getElementById('cropper-modal').classList.remove('hidden');
+          drawCropSourceCanvas();
+          renderCropPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function closeCropperModal() {
+      document.getElementById('cropper-modal').classList.add('hidden');
+      cropSourceImg = null;
+    }
+
+    function syncSlidersToCropRect() {
+      document.getElementById('crop-x-slider').value = Math.round(cropRect.x * 100);
+      document.getElementById('crop-y-slider').value = Math.round(cropRect.y * 100);
+      document.getElementById('crop-w-slider').value = Math.round(cropRect.w * 100);
+      document.getElementById('crop-h-slider').value = Math.round(cropRect.h * 100);
+      document.getElementById('crop-x-val').textContent = `${Math.round(cropRect.x * 100)}%`;
+      document.getElementById('crop-y-val').textContent = `${Math.round(cropRect.y * 100)}%`;
+      document.getElementById('crop-w-val').textContent = `${Math.round(cropRect.w * 100)}%`;
+      document.getElementById('crop-h-val').textContent = `${Math.round(cropRect.h * 100)}%`;
+    }
+
+    function updateCropFromSliders() {
+      cropRect.x = Number(document.getElementById('crop-x-slider').value) / 100;
+      cropRect.y = Number(document.getElementById('crop-y-slider').value) / 100;
+      cropRect.w = Number(document.getElementById('crop-w-slider').value) / 100;
+      cropRect.h = Number(document.getElementById('crop-h-slider').value) / 100;
+      if (cropRect.x + cropRect.w > 1) cropRect.x = Math.max(0, 1 - cropRect.w);
+      if (cropRect.y + cropRect.h > 1) cropRect.y = Math.max(0, 1 - cropRect.h);
+      syncSlidersToCropRect();
+      drawCropSourceCanvas();
+      renderCropPreview();
+    }
+
+    function drawCropSourceCanvas() {
+      if (!cropSourceImg) return;
+      const canvas = document.getElementById('crop-source-canvas');
+      const maxW = 340;
+      const maxH = 190;
+      const ratio = Math.min(maxW / cropSourceImg.width, maxH / cropSourceImg.height);
+      canvas.width = Math.round(cropSourceImg.width * ratio);
+      canvas.height = Math.round(cropSourceImg.height * ratio);
+
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(cropSourceImg, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const rx = cropRect.x * canvas.width;
+      const ry = cropRect.y * canvas.height;
+      const rw = cropRect.w * canvas.width;
+      const rh = cropRect.h * canvas.height;
+
+      ctx.drawImage(
+        cropSourceImg,
+        cropRect.x * cropSourceImg.width,
+        cropRect.y * cropSourceImg.height,
+        cropRect.w * cropSourceImg.width,
+        cropRect.h * cropSourceImg.height,
+        rx, ry, rw, rh
+      );
+
+      ctx.strokeStyle = '#FF4D6D';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rx, ry, rw, rh);
+    }
+
+    function setupCropCanvasDrag() {
+      const canvas = document.getElementById('crop-source-canvas');
+      const getNormPos = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          nx: (clientX - rect.left) / rect.width,
+          ny: (clientY - rect.top) / rect.height
+        };
+      };
+
+      const onStart = (cx, cy) => {
+        if (!cropSourceImg) return;
+        const { nx, ny } = getNormPos(cx, cy);
+        isDraggingCrop = true;
+        if (nx >= cropRect.x && nx <= cropRect.x + cropRect.w && ny >= cropRect.y && ny <= cropRect.y + cropRect.h) {
+          dragOffset = { x: nx - cropRect.x, y: ny - cropRect.y };
+        } else {
+          dragOffset = { x: cropRect.w / 2, y: cropRect.h / 2 };
+          cropRect.x = Math.max(0, Math.min(1 - cropRect.w, nx - dragOffset.x));
+          cropRect.y = Math.max(0, Math.min(1 - cropRect.h, ny - dragOffset.y));
+          syncSlidersToCropRect();
+          drawCropSourceCanvas();
+        }
+      };
+
+      const onMove = (cx, cy) => {
+        if (!isDraggingCrop || !cropSourceImg) return;
+        const { nx, ny } = getNormPos(cx, cy);
+        cropRect.x = Math.max(0, Math.min(1 - cropRect.w, nx - dragOffset.x));
+        cropRect.y = Math.max(0, Math.min(1 - cropRect.h, ny - dragOffset.y));
+        syncSlidersToCropRect();
+        drawCropSourceCanvas();
+      };
+
+      const onEnd = () => {
+        if (isDraggingCrop) {
+          isDraggingCrop = false;
+          renderCropPreview();
+        }
+      };
+
+      canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', onEnd);
+    }
+
+    function renderCropPreview() {
+      if (!cropSourceImg) return;
+      const sx = Math.round(cropRect.x * cropSourceImg.width);
+      const sy = Math.round(cropRect.y * cropSourceImg.height);
+      const sw = Math.max(4, Math.round(cropRect.w * cropSourceImg.width));
+      const sh = Math.max(4, Math.round(cropRect.h * cropSourceImg.height));
+
+      const preview = document.getElementById('crop-preview-canvas');
+      const pixelate = document.getElementById('crop-pixelate-chk')?.checked;
+      const maxDim = pixelate ? 42 : 240;
+      const scale = Math.min(maxDim / sw, maxDim / sh);
+      preview.width = Math.max(8, Math.round(sw * scale));
+      preview.height = Math.max(8, Math.round(sh * scale));
+
+      const ctx = preview.getContext('2d');
+      ctx.imageSmoothingEnabled = !pixelate;
+      ctx.clearRect(0, 0, preview.width, preview.height);
+      ctx.drawImage(cropSourceImg, sx, sy, sw, sh, 0, 0, preview.width, preview.height);
+
+      const removeBg = document.getElementById('crop-bg-remove-chk').checked;
+      const tol = Number(document.getElementById('crop-tol-slider').value);
+      document.getElementById('crop-tol-val').textContent = tol;
+
+      if (removeBg) {
+        applyEdgeFloodFillTransparency(ctx, preview.width, preview.height, tol);
+      }
+
+      if (pixelate) {
+        const upCanvas = document.createElement('canvas');
+        upCanvas.width = preview.width * 5;
+        upCanvas.height = preview.height * 5;
+        const uctx = upCanvas.getContext('2d');
+        uctx.imageSmoothingEnabled = false;
+        uctx.drawImage(preview, 0, 0, upCanvas.width, upCanvas.height);
+
+        preview.width = upCanvas.width;
+        preview.height = upCanvas.height;
+        const pctx = preview.getContext('2d');
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(upCanvas, 0, 0);
+      }
+    }
+
+    function applyEdgeFloodFillTransparency(ctx, w, h, tolerance) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+
+      const corners = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      corners.forEach(idx => {
+        if (data[idx * 4 + 3] > 0) {
+          rSum += data[idx * 4];
+          gSum += data[idx * 4 + 1];
+          bSum += data[idx * 4 + 2];
+          count++;
+        }
+      });
+      if (count === 0) return;
+      const bgR = rSum / count;
+      const bgG = gSum / count;
+      const bgB = bSum / count;
+      const tolSq = (tolerance * 1.7) ** 2;
+
+      const isBgColor = (idx) => {
+        const p = idx * 4;
+        if (data[p + 3] === 0) return true;
+        const dr = data[p] - bgR;
+        const dg = data[p + 1] - bgG;
+        const db = data[p + 2] - bgB;
+        return (dr * dr + dg * dg + db * db) <= tolSq;
+      };
+
+      const pushIfBg = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const idx = y * w + x;
+        if (visited[idx]) return;
+        if (isBgColor(idx)) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      for (let x = 0; x < w; x++) {
+        pushIfBg(x, 0);
+        pushIfBg(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfBg(0, y);
+        pushIfBg(w - 1, y);
+      }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        data[idx * 4 + 3] = 0;
+        const x = idx % w;
+        const y = (idx - x) / w;
+        pushIfBg(x + 1, y);
+        pushIfBg(x - 1, y);
+        pushIfBg(x, y + 1);
+        pushIfBg(x, y - 1);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    async function saveCroppedCharacter() {
+      const preview = document.getElementById('crop-preview-canvas');
+      if (!preview || preview.width === 0) return;
+
+      const fullDataUrl = preview.toDataURL('image/png');
+
+      const ac = document.createElement('canvas');
+      ac.width = 160;
+      ac.height = 160;
+      const actx = ac.getContext('2d');
+      actx.imageSmoothingEnabled = false;
+      actx.fillStyle = '#E6ECF5';
+      actx.fillRect(0, 0, 160, 160);
+      const faceH = Math.min(preview.height, Math.round(preview.width * 1.1));
+      actx.drawImage(preview, 0, 0, preview.width, faceH, 0, 0, 160, 160);
+      const avatarDataUrl = ac.toDataURL('image/png');
+
+      const name = document.getElementById('crop-outfit-name').value.trim() || `マイキャラ${appState.profile.outfits.length + 1}`;
+      const newId = 'custom_' + Date.now();
+
+      appState.profile.outfits.push({
+        id: newId,
+        name,
+        img: fullDataUrl,
+        avatarImg: avatarDataUrl
+      });
+      appState.profile.currentOutfitId = newId;
+
+      if (document.getElementById('crop-sync-avatar-chk').checked) {
+        appState.profile.avatarImg = avatarDataUrl;
+      }
+
+      await saveState();
+      closeCropperModal();
+      renderSettings();
+      renderHome();
+      showToast(`「${name}」を登録して着替えました！`);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. 設定画面・着せ替え・バックアップ・復元
+    // ----------------------------------------------------------------------------
+    let currentSettingsTab = 'char';
+
+    function switchSettingsTab(tab) {
+      currentSettingsTab = tab;
+      ['char', 'room', 'backup'].forEach(t => {
+        const panel = document.getElementById(`settings-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.className = 'px-2 py-1 pixel-btn bg-room-accent text-white text-[11px] font-bold';
+          } else {
+            btn.className = 'px-2 py-1 pixel-btn bg-room-card text-room-text text-[11px]';
+          }
+        }
+      });
+    }
+
+    function renderSettings() {
+      const p = appState.profile;
+      document.getElementById('set-char-name').value = p.charName || '';
+      document.getElementById('set-char-status').value = p.charStatus || '';
+
+      const allPresetItems = [
+        generatedPresets['preset_dog'],
+        generatedPresets['preset_cream_dog'],
+        generatedPresets['preset_cat'],
+        ...PIXEL_PRESET_SPECS.map(spec => generatedPresets[spec.id])
+      ];
+
+      const allSelectOptions = [
+        ...allPresetItems.map(item => `<option value="${item.id}">${escapeHTML(item.name)}</option>`),
+        ...(p.outfits || []).map(o => `<option value="${o.id}">${escapeHTML(o.name)}</option>`)
+      ].join('');
+
+      const showPetChk = document.getElementById('set-show-pet-chk');
+      const petBox = document.getElementById('pet-selector-box');
+      const petSelect = document.getElementById('set-pet-select');
+      if (showPetChk && petSelect) {
+        showPetChk.checked = p.showPet !== false;
+        petBox.classList.toggle('opacity-40', !showPetChk.checked);
+        petSelect.innerHTML = allSelectOptions;
+        petSelect.value = p.petOutfitId || 'preset_cream_dog';
+      }
+
+      const showPet2Chk = document.getElementById('set-show-pet2-chk');
+      const pet2Box = document.getElementById('pet2-selector-box');
+      const pet2Select = document.getElementById('set-pet2-select');
+      if (showPet2Chk && pet2Select) {
+        showPet2Chk.checked = p.showPet2 !== false;
+        pet2Box.classList.toggle('opacity-40', !showPet2Chk.checked);
+        pet2Select.innerHTML = allSelectOptions;
+        pet2Select.value = p.pet2OutfitId || 'preset_cat';
+      }
+
+      const presetGrid = document.getElementById('preset-char-grid');
+      presetGrid.innerHTML = allPresetItems.map(item => {
+        const isCurrent = p.currentOutfitId === item.id;
+        return `
+          <button onclick="selectOutfit('${item.id}')" class="p-1.5 border-2 ${isCurrent ? 'border-room-accentDark bg-room-softBlue/60' : 'border-room-border bg-room-bg'} flex flex-col items-center text-center transition">
+            <img src="${item.fullImg}" alt="${escapeHTML(item.name)}" class="w-11 h-12 object-contain pixel-art" />
+            <span class="text-[9px] font-bold text-room-text mt-1 line-clamp-1">${escapeHTML(item.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('outfit-list');
+      if (p.outfits.length === 0) {
+        listEl.innerHTML = `<div class="text-[10px] text-room-muted text-center py-1">上の「切り抜き追加」や「画像追加」で自分だけのキャラも増やせます</div>`;
+      } else {
+        listEl.innerHTML = p.outfits.map(o => {
+          const isCurrent = o.id === p.currentOutfitId;
+          return `
+            <div class="flex items-center justify-between p-2 border-2 ${isCurrent ? 'border-room-accentDark bg-room-softBlue/40' : 'border-room-border bg-room-bg'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${o.img}" alt="${escapeHTML(o.name)}" class="w-10 h-12 object-contain checkerboard border border-room-border shrink-0 pixel-art" />
+                <span class="text-xs font-bold text-room-text truncate">${escapeHTML(o.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isCurrent
+                  ? `<span class="text-[10px] bg-room-accent text-white px-2 py-1">着用中</span>`
+                  : `<button onclick="selectOutfit('${o.id}')" class="text-[10px] px-2.5 py-1 pixel-btn bg-white text-room-accentDark">着替える</button>`
+                }
+                <button onclick="deleteOutfit('${o.id}')" class="p-1 text-room-muted hover:text-rose-500 text-xs">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function toggleShowPet() {
+      appState.profile.showPet = document.getElementById('set-show-pet-chk').checked;
+      await saveState();
+      renderSettings();
+      renderHome();
+      showToast(appState.profile.showPet ? '2匹目を表示しました' : '2匹目を非表示にしました');
+    }
+
+    async function changePetOutfit(id) {
+      appState.profile.petOutfitId = id;
+      await saveState();
+      renderHome();
+      showToast('2匹目を変更しました');
+    }
+
+    async function toggleShowPet2() {
+      appState.profile.showPet2 = document.getElementById('set-show-pet2-chk').checked;
+      await saveState();
+      renderSettings();
+      renderHome();
+      showToast(appState.profile.showPet2 ? '3匹目を表示しました' : '3匹目を非表示にしました');
+    }
+
+    async function changePet2Outfit(id) {
+      appState.profile.pet2OutfitId = id;
+      await saveState();
+      renderHome();
+      showToast('3匹目を変更しました');
+    }
+
+    async function saveProfileSettings() {
+      const name = document.getElementById('set-char-name').value.trim();
+      const status = document.getElementById('set-char-status').value.trim();
+      if (name) appState.profile.charName = name;
+      appState.profile.charStatus = status;
+      await saveState();
+      renderHome();
+      showToast('プロフィールを保存しました');
+    }
+
+    async function handleImageUpload(event, targetType) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file, 700, 700, 0.82, false);
+        if (targetType === 'avatar') {
+          appState.profile.avatarImg = compressed;
+        } else if (targetType === 'roomBg') {
+          appState.profile.roomBgImg = compressed;
+        }
+        await saveState();
+        renderHome();
+        showToast('画像を更新しました');
+      } catch (e) {
+        showToast('画像の読み込みに失敗しました');
+      }
+      event.target.value = '';
+    }
+
+    async function resetRoomBg() {
+      appState.profile.roomBgImg = '';
+      await saveState();
+      renderHome();
+      showToast('お部屋の背景を初期状態に戻しました');
+    }
+
+    async function handleDirectAddOutfit(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file, 480, 640, 0.9, true);
+        const name = file.name.replace(/\.[^/.]+$/, '').slice(0, 12) || `追加キャラ${appState.profile.outfits.length + 1}`;
+        const newId = 'custom_' + Date.now();
+        appState.profile.outfits.push({
+          id: newId,
+          name,
+          img: compressed,
+          avatarImg: compressed
+        });
+        appState.profile.currentOutfitId = newId;
+        await saveState();
+        renderSettings();
+        renderHome();
+        showToast(`「${name}」を追加しました`);
+      } catch (e) {
+        showToast('立ち絵の追加に失敗しました');
+      }
+      event.target.value = '';
+    }
+
+    async function selectOutfit(id) {
+      appState.profile.currentOutfitId = id;
+      if (generatedPresets[id]) {
+        appState.profile.avatarImg = '';
+      }
+      await saveState();
+      renderSettings();
+      renderHome();
+      const ch = getActiveCharacterData();
+      showToast(`「${ch.name}」に着替えました`);
+    }
+
+    async function deleteOutfit(id) {
+      const ok = await customConfirm('この登録キャラを削除しますか？');
+      if (!ok) return;
+      appState.profile.outfits = appState.profile.outfits.filter(o => o.id !== id);
+      if (appState.profile.currentOutfitId === id) {
+        appState.profile.currentOutfitId = 'preset_dog';
+      }
+      await saveState();
+      renderSettings();
+      renderHome();
+      showToast('削除しました');
+    }
+
+    function exportBackupJSON() {
+      try {
+        const jsonStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = getTodayStr().replace(/-/g, '');
+        a.href = url;
+        a.download = `lifelog_backup_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('バックアップファイルを保存しました');
+      } catch (e) {
+        showToast('書き出しに失敗しました');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
+            throw new Error('Invalid format');
+          }
+          const ok = await customConfirm('現在のデータを上書きしてバックアップを復元しますか？');
+          if (!ok) return;
+          mergeLoadedState(parsed);
+          await saveState();
+          renderHome();
+          renderSettings();
+          showToast('データを復元しました！');
+        } catch (err) {
+          showToast('ファイル形式が正しくありません');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. アプリ起動初期化
+    // ----------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      buildPixelArtPresets();
+      setupCropCanvasDrag();
+
+      await initDB();
+      await loadState();
+
+      await applyUrlParametersIfPresent();
+
+      const today = getTodayStr();
+      document.getElementById('sched-date').value = today;
+      document.getElementById('kb-date').value = today;
+      currentKakeiboYearMonth = today.slice(0, 7);
+      selectedKakeiboDate = today;
+      currentScheduleYearMonth = today.slice(0, 7);
+      selectedScheduleDate = today;
+
+      const cleaned = cleanupExpiredTodos();
+      if (cleaned) await saveState();
+
+      updateClocks();
+      setInterval(updateClocks, 15000);
+
+      renderHome();
+
+      if (appState.profile.autoWeather !== false) {
+        fetchWeatherOpenMeteo(true);
+      }
+    });
+  </script>
+</body>
+</html>
